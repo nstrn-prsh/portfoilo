@@ -98,6 +98,9 @@ export function WorldCanvas() {
           <NameTagAnchor variant="javad" />
           <NameTagAnchor variant="jaber" />
           <NameTagAnchor variant="maryam" />
+          <NameTagAnchor variant="behnam" />
+          <NameTagAnchor variant="siavash" />
+          <NameTagAnchor variant="parisa" />
           <CameraRig reducedMotion={prefersReducedMotion} />
         </Suspense>
       </PerformanceMonitor>

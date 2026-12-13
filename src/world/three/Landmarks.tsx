@@ -15,7 +15,7 @@ import { CanvasTexture, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorS
 import { STOPS } from '@/world/layout'
 import { areas } from '@/data/world'
 import { useJourneyUI } from '@/store/journey'
-import { javadTagAnchor, jaberTagAnchor, maryamTagAnchor } from './NameTag'
+import { behnamTagAnchor, javadTagAnchor, jaberTagAnchor, maryamTagAnchor, parisaTagAnchor, siavashTagAnchor } from './NameTag'
 
 /** Floating beacon marking an inspectable object. */
 function Beacon({
@@ -568,10 +568,40 @@ function Jaber({ position, rotation = 0 }: { position: [number, number, number];
           <capsuleGeometry args={[0.14, 0.3, 6, 10]} />
           <meshStandardMaterial color="#455a64" roughness={0.9} flatShading />
         </mesh>
-        {/* head — bald, catches the light */}
+        {/* head — bald crown with a dark fringe at the back and sides */}
         <mesh castShadow position={[0, 1.27, 0]}>
           <sphereGeometry args={[0.15, 14, 12]} />
           <meshStandardMaterial color="#f5c9a6" roughness={0.55} />
+        </mesh>
+        {/* male-pattern hair: nape and side fringe, top stays bare */}
+        {[115, 145, 175, 205, 235, 265].map((deg) => {
+          const a = (deg * Math.PI) / 180
+          return (
+            <mesh key={`hair${deg}`} castShadow position={[Math.sin(a) * 0.126, 1.262, Math.cos(a) * 0.126]}>
+              <sphereGeometry args={[0.048, 8, 6]} />
+              <meshStandardMaterial color="#5d4037" roughness={0.95} flatShading />
+            </mesh>
+          )
+        })}
+        {[165, 190, 215].map((deg) => {
+          const a = (deg * Math.PI) / 180
+          return (
+            <mesh key={`nape${deg}`} castShadow position={[Math.sin(a) * 0.112, 1.212, Math.cos(a) * 0.112]}>
+              <sphereGeometry args={[0.042, 8, 6]} />
+              <meshStandardMaterial color="#5d4037" roughness={0.95} flatShading />
+            </mesh>
+          )
+        })}
+        {[-0.142, 0.142].map((x) => (
+          <mesh key={`tuft${x}`} castShadow position={[x, 1.24, -0.012]}>
+            <sphereGeometry args={[0.042, 8, 6]} />
+            <meshStandardMaterial color="#5d4037" roughness={0.95} flatShading />
+          </mesh>
+        ))}
+        {/* goatee on the chin */}
+        <mesh castShadow position={[0, 1.196, 0.122]} scale={[1, 1.3, 0.55]}>
+          <sphereGeometry args={[0.033, 8, 6]} />
+          <meshStandardMaterial color="#5d4037" roughness={0.95} flatShading />
         </mesh>
         {/* eyes */}
         {[-0.055, 0.055].map((x) => (
@@ -664,7 +694,7 @@ function Jaber({ position, rotation = 0 }: { position: [number, number, number];
 
 /**
  * Maryam — a girl in a pink shirt jumping for joy in the TATA field.
- * Parabolic hops with tucked legs, raised arms, bouncing pigtails and a
+ * Parabolic hops with tucked legs, raised arms, bouncing curls and a
  * landing squash. Purely procedural.
  */
 function Maryam({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
@@ -674,7 +704,7 @@ function Maryam({ position, rotation = 0 }: { position: [number, number, number]
   const rightArm = useRef<Group>(null)
   const leftLeg = useRef<Group>(null)
   const rightLeg = useRef<Group>(null)
-  const pigtails = useRef<Group>(null)
+  const curls = useRef<Group>(null)
 
   useFrame(({ clock }) => {
     if (!root.current) return
@@ -687,8 +717,11 @@ function Maryam({ position, rotation = 0 }: { position: [number, number, number]
     if (rightArm.current) rightArm.current.rotation.x = -hop * 2.4
     if (leftLeg.current) leftLeg.current.rotation.x = -hop * 0.7
     if (rightLeg.current) rightLeg.current.rotation.x = -hop * 0.7
-    // pigtails kick on the hop
-    if (pigtails.current) pigtails.current.rotation.x = -hop * 0.35
+    // curls bounce on the hop
+    if (curls.current) {
+      curls.current.rotation.x = -hop * 0.3
+      curls.current.rotation.z = Math.sin(t * 4.8) * 0.06 * hop
+    }
     // squash on landing, stretch at apex
     if (bodyGroup.current) {
       const sy = MathUtils.lerp(bodyGroup.current.scale.y, hop > 0.08 ? 1.05 : 0.88, 0.35)
@@ -714,16 +747,58 @@ function Maryam({ position, rotation = 0 }: { position: [number, number, number]
           <sphereGeometry args={[0.145, 12, 10]} />
           <meshStandardMaterial color="#f5c9a6" roughness={0.75} />
         </mesh>
-        {/* hair — dark crop with a fringe */}
+        {/* short curly hair — a snug cap of tight curls */}
         <mesh castShadow position={[0, 0.935, -0.012]}>
           <sphereGeometry args={[0.152, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
           <meshStandardMaterial color="#4e342e" roughness={0.95} flatShading />
         </mesh>
-        {/* bouncing pigtails */}
-        <group ref={pigtails} position={[0, 0.98, -0.04]}>
-          {[-0.18, 0.18].map((x) => (
-            <mesh key={x} castShadow position={[x, -0.02, 0]}>
-              <sphereGeometry args={[0.065, 8, 6]} />
+        <group ref={curls} position={[0, 0.92, 0]}>
+          {/* crown */}
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const a = (i / 6) * Math.PI * 2 + 0.3
+            return (
+              <mesh
+                key={`crown${i}`}
+                castShadow
+                position={[Math.sin(a) * 0.075, 0.145, Math.cos(a) * 0.075 - 0.015]}
+              >
+                <sphereGeometry args={[0.055, 8, 6]} />
+                <meshStandardMaterial color="#4e342e" roughness={0.95} flatShading />
+              </mesh>
+            )
+          })}
+          {/* mid ring */}
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+            const a = (i / 8) * Math.PI * 2
+            return (
+              <mesh
+                key={`mid${i}`}
+                castShadow
+                position={[Math.sin(a) * 0.125, 0.085, Math.cos(a) * 0.125 - 0.015]}
+              >
+                <sphereGeometry args={[0.058, 8, 6]} />
+                <meshStandardMaterial color="#4e342e" roughness={0.95} flatShading />
+              </mesh>
+            )
+          })}
+          {/* back and sides — the short curls hug the nape */}
+          {[100, 135, 170, 205, 240, 275].map((deg) => {
+            const a = (deg * Math.PI) / 180
+            return (
+              <mesh
+                key={`side${deg}`}
+                castShadow
+                position={[Math.sin(a) * 0.142, -0.005, Math.cos(a) * 0.142 - 0.01]}
+              >
+                <sphereGeometry args={[0.05, 8, 6]} />
+                <meshStandardMaterial color="#4e342e" roughness={0.95} flatShading />
+              </mesh>
+            )
+          })}
+          {/* two cheeky fringe curls at the brow */}
+          {[-0.06, 0.06].map((x) => (
+            <mesh key={`fringe${x}`} castShadow position={[x, 0.06, 0.125]}>
+              <sphereGeometry args={[0.045, 8, 6]} />
               <meshStandardMaterial color="#4e342e" roughness={0.95} flatShading />
             </mesh>
           ))}
@@ -775,16 +850,153 @@ function Maryam({ position, rotation = 0 }: { position: [number, number, number]
 }
 
 /**
+ * DancingBoy — Behnam, grooving on the dirt next to Maryam. An alternating
+ * arm-pump + hip-sway dance on a steady beat, with a little bounce.
+ */
+function DancingBoy({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
+  const root = useRef<Group>(null)
+  const bodyGroup = useRef<Group>(null)
+  const leftArm = useRef<Group>(null)
+  const rightArm = useRef<Group>(null)
+  const leftLeg = useRef<Group>(null)
+  const rightLeg = useRef<Group>(null)
+
+  useFrame(({ clock }) => {
+    if (!root.current) return
+    const t = clock.elapsedTime
+    const beat = Math.sin(t * 4.6)
+    const sway = Math.sin(t * 2.3)
+    // slow accent: every ~11 s the arms flow into a both-up "raise the roof"
+    const lift = MathUtils.smoothstep(Math.sin(t * 0.575), 0.5, 0.95)
+    // and a quick full spin as every 16 s phrase ends
+    const spin = MathUtils.smoothstep((t % 16) / 16, 0.88, 0.985)
+
+    // groove: bounce on the beat + a little side-shuffle
+    root.current.position.y = Math.abs(beat) * 0.11
+    root.current.position.x = position[0] + Math.sin(t * 2.3) * 0.1
+    root.current.position.z = position[2] + Math.cos(t * 4.6) * 0.05
+    root.current.rotation.y = rotation + sway * 0.35 + spin * Math.PI * 2
+    root.current.rotation.z = beat * 0.05
+
+    // arms: alternating pumps that melt into both-up lifts on the accent
+    const pumpL = -0.5 - beat * 1.3
+    const pumpR = -0.5 + beat * 1.3
+    const bothUp = -2.3 - Math.abs(beat) * 0.35
+    if (leftArm.current) {
+      leftArm.current.rotation.x = MathUtils.lerp(pumpL, bothUp, lift)
+      leftArm.current.rotation.z = 0.35 + sway * 0.2 + lift * 0.35
+    }
+    if (rightArm.current) {
+      rightArm.current.rotation.x = MathUtils.lerp(pumpR, bothUp, lift)
+      rightArm.current.rotation.z = -0.35 - sway * 0.2 - lift * 0.35
+    }
+    // knees step out the rhythm, torso nods with the beat
+    if (leftLeg.current) leftLeg.current.rotation.x = beat * 0.5
+    if (rightLeg.current) rightLeg.current.rotation.x = -beat * 0.5
+    if (bodyGroup.current) {
+      bodyGroup.current.rotation.x = beat * 0.06
+      const sy = MathUtils.lerp(bodyGroup.current.scale.y, 1 - beat * 0.05, 0.4)
+      bodyGroup.current.scale.set(2 - sy, sy, 2 - sy)
+    }
+
+    // Floating name tag above his head
+    root.current.getWorldPosition(behnamTagAnchor)
+    behnamTagAnchor.y += 1.5
+  })
+
+  return (
+    <group ref={root} position={position} rotation={[0, rotation, 0]} scale={1.05}>
+      <group ref={bodyGroup}>
+        {/* torso — violet tee */}
+        <mesh castShadow position={[0, 0.6, 0]}>
+          <capsuleGeometry args={[0.115, 0.2, 6, 10]} />
+          <meshStandardMaterial color="#7e57c2" roughness={0.85} flatShading />
+        </mesh>
+        {/* head */}
+        <mesh castShadow position={[0, 0.92, 0]}>
+          <sphereGeometry args={[0.145, 12, 10]} />
+          <meshStandardMaterial color="#f5c9a6" roughness={0.75} />
+        </mesh>
+        {/* hair — dark crop with a fringe */}
+        <mesh castShadow position={[0, 0.935, -0.012]}>
+          <sphereGeometry args={[0.152, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+          <meshStandardMaterial color="#263238" roughness={0.95} flatShading />
+        </mesh>
+        {/* eyes */}
+        {[-0.05, 0.05].map((x) => (
+          <mesh key={x} position={[x, 0.93, 0.13]}>
+            <sphereGeometry args={[0.015, 6, 6]} />
+            <meshStandardMaterial color="#3b2f2f" roughness={0.4} />
+          </mesh>
+        ))}
+        {/* arms — pivots at shoulders, dancing */}
+        <group ref={leftArm} position={[-0.16, 0.73, 0]}>
+          <mesh castShadow position={[0, -0.11, 0]}>
+            <capsuleGeometry args={[0.04, 0.15, 4, 8]} />
+            <meshStandardMaterial color="#f5c9a6" roughness={0.8} />
+          </mesh>
+        </group>
+        <group ref={rightArm} position={[0.16, 0.73, 0]}>
+          <mesh castShadow position={[0, -0.11, 0]}>
+            <capsuleGeometry args={[0.04, 0.15, 4, 8]} />
+            <meshStandardMaterial color="#f5c9a6" roughness={0.8} />
+          </mesh>
+        </group>
+      </group>
+      {/* legs — pivots at hips, charcoal shorts + shoes */}
+      <group ref={leftLeg} position={[-0.07, 0.46, 0]}>
+        <mesh castShadow position={[0, -0.22, 0]}>
+          <capsuleGeometry args={[0.05, 0.3, 4, 8]} />
+          <meshStandardMaterial color="#455a64" roughness={0.9} />
+        </mesh>
+        <mesh castShadow position={[0, -0.43, 0.03]}>
+          <boxGeometry args={[0.09, 0.06, 0.16]} />
+          <meshStandardMaterial color="#263238" roughness={0.7} />
+        </mesh>
+      </group>
+      <group ref={rightLeg} position={[0.07, 0.46, 0]}>
+        <mesh castShadow position={[0, -0.22, 0]}>
+          <capsuleGeometry args={[0.05, 0.3, 4, 8]} />
+          <meshStandardMaterial color="#455a64" roughness={0.9} />
+        </mesh>
+        <mesh castShadow position={[0, -0.43, 0.03]}>
+          <boxGeometry args={[0.09, 0.06, 0.16]} />
+          <meshStandardMaterial color="#263238" roughness={0.7} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+/**
  * Parachutist — a boy parachuting onto the Emerald Lake shore in the
  * Avihang field. He descends under a billowing canopy with a lazy sway,
  * lands (the canopy deflates beside him), then is winched back up to
  * jump again — forever. Purely procedural.
+ *
+ * `girl` swaps the rig to Parisa (pigtails, pink tee, violet canopy) and
+ * `phase` staggers the two jump cycles so they never land in sync.
  */
 const CHUTE_CYCLE = 13
 const CHUTE_DESCEND_END = 9
 const CHUTE_LANDED_END = 10.8
 
-function Parachutist({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
+function Parachutist({
+  position,
+  rotation = 0,
+  girl = false,
+  tag,
+  phase = 0,
+}: {
+  position: [number, number, number]
+  rotation?: number
+  /** girl rig: pigtails + pink tee + violet canopy (Parisa) */
+  girl?: boolean
+  /** which named jumper this is — picks the module-const tag anchor */
+  tag?: 'siavash' | 'parisa'
+  /** cycle offset in seconds so paired jumpers don't land together */
+  phase?: number
+}) {
   const root = useRef<Group>(null)
   const boy = useRef<Group>(null)
   const canopy = useRef<Group>(null)
@@ -804,7 +1016,7 @@ function Parachutist({ position, rotation = 0 }: { position: [number, number, nu
   useFrame(({ clock }) => {
     if (!root.current || !boy.current || !canopy.current) return
     const t = clock.elapsedTime
-    const c = t % CHUTE_CYCLE
+    const c = (t + phase) % CHUTE_CYCLE
 
     // vertical loop: descend → landed (canopy deflates) → winched back up
     let y: number
@@ -848,28 +1060,42 @@ function Parachutist({ position, rotation = 0 }: { position: [number, number, nu
       const landing = c > CHUTE_DESCEND_END && c < CHUTE_DESCEND_END + 0.5
       boy.current.scale.y += ((landing ? 0.85 : 1) - boy.current.scale.y) * 0.3
     }
+
+    // Floating name tag above the canopy (follows the whole jump cycle)
+    const anchor = tag === 'siavash' ? siavashTagAnchor : tag === 'parisa' ? parisaTagAnchor : null
+    if (anchor && root.current) {
+      root.current.getWorldPosition(anchor)
+      anchor.y += 2.95
+    }
   })
 
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       <group ref={root}>
-        {/* the boy */}
+        {/* the jumper */}
         <group ref={boy}>
-          {/* torso — blue tee */}
+          {/* torso — blue tee (boy) / pink tee (girl) */}
           <mesh castShadow position={[0, 0.52, 0]}>
             <capsuleGeometry args={[0.11, 0.2, 6, 10]} />
-            <meshStandardMaterial color="#42a5f5" roughness={0.85} flatShading />
+            <meshStandardMaterial color={girl ? '#f06292' : '#42a5f5'} roughness={0.85} flatShading />
           </mesh>
           {/* head */}
           <mesh castShadow position={[0, 0.82, 0]}>
             <sphereGeometry args={[0.14, 12, 10]} />
             <meshStandardMaterial color="#f5c9a6" roughness={0.75} />
           </mesh>
-          {/* hair — dark crop */}
+          {/* hair — dark crop; the girl adds bouncing pigtails */}
           <mesh castShadow position={[0, 0.835, -0.012]}>
             <sphereGeometry args={[0.147, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
-            <meshStandardMaterial color="#263238" roughness={0.95} flatShading />
+            <meshStandardMaterial color={girl ? '#4e342e' : '#263238'} roughness={0.95} flatShading />
           </mesh>
+          {girl &&
+            [-0.16, 0.16].map((x) => (
+              <mesh key={x} castShadow position={[x, 0.84, -0.02]}>
+                <sphereGeometry args={[0.06, 8, 6]} />
+                <meshStandardMaterial color="#4e342e" roughness={0.95} flatShading />
+              </mesh>
+            ))}
           {/* eyes */}
           {[-0.048, 0.048].map((x) => (
             <mesh key={x} position={[x, 0.83, 0.126]}>
@@ -929,15 +1155,15 @@ function Parachutist({ position, rotation = 0 }: { position: [number, number, nu
           </mesh>
         ))}
 
-        {/* the canopy — a coral dome with a rim */}
+        {/* the canopy — coral dome (boy) / violet dome (girl) with a rim */}
         <group ref={canopy} position={[0, RIM, 0]}>
           <mesh castShadow>
             <sphereGeometry args={[0.85, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color="#ff7043" roughness={0.85} flatShading side={2} />
+            <meshStandardMaterial color={girl ? '#ab47bc' : '#ff7043'} roughness={0.85} flatShading side={2} />
           </mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.85, 0.025, 6, 20]} />
-            <meshStandardMaterial color="#e64a19" roughness={0.8} />
+            <meshStandardMaterial color={girl ? '#8e24aa' : '#e64a19'} roughness={0.8} />
           </mesh>
         </group>
       </group>
@@ -1054,14 +1280,15 @@ function TataArea() {
       <Pine position={[0.5, 0, 1.8]} scale={0.6} color="#33691e" />
       <Boulder position={[-2.5, 0.25, 0.8]} scale={1.1} />
       <Boulder position={[3, 0.2, -0.5]} scale={0.8} />
-      {/* the team: Javad working at his desk, Jaber on a smoke break beside him.
-          Right at the tree line by the boardwalk (clear of all scattered palms). */}
-      {/* the team on the left side of the road, in the middle of the plateau:
-          Javad at his desk, Jaber on a smoke break, Maryam jumping beside them. */}
-      <ComputerDesk position={[-2.2, 0, 2.3]} rotation={-2.1} />
-      <Javad position={[-2.85, 0, 2.51]} rotation={1.05} />
-      <Jaber position={[-0.9, 0, 3.2]} rotation={0.4} />
-      <Maryam position={[-4, 0, 3.6]} rotation={0.35} />
+      {/* the team on the dirt's front edge, in the open strip between the
+          TATA BANK sign and the rock at the front of the dirt — spread out
+          and facing the camera vantage (SE). Javad stands behind his desk
+          so he types toward us; Jaber smokes, Maryam hops, Behnam dances. */}
+      <ComputerDesk position={[1.9, 0, 3.3]} rotation={0.71} />
+      <Javad position={[1.3, 0, 2.6]} rotation={0.5} />
+      <Jaber position={[4.6, 0, 3.8]} rotation={0.46} />
+      <Maryam position={[1.0, 0, 4.3]} rotation={0.46} />
+      <DancingBoy position={[3.3, 0, 5.0]} rotation={0.46} />
     </group>
   )
 }
@@ -1147,8 +1374,10 @@ function AvihangArea() {
         <meshStandardMaterial color="#b0bec5" roughness={1} />
       </mesh>
 
-      {/* a boy parachuting onto the grassy shore beside the jetty */}
-      <Parachutist position={[-4, 0, 4.5]} rotation={0.6} />
+      {/* Siavash parachuting onto the grassy shore beside the jetty,
+          with Parisa jumping the same drop half a cycle behind him */}
+      <Parachutist position={[-4, 0, 4.5]} rotation={0.6} tag="siavash" />
+      <Parachutist position={[-5.9, 0, 4.1]} rotation={-0.5} girl phase={6.5} tag="parisa" />
     </group>
   )
 }

@@ -19,7 +19,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 
-export type TagVariant = 'nastaran' | 'javad' | 'jaber' | 'maryam'
+export type TagVariant = 'nastaran' | 'javad' | 'jaber' | 'maryam' | 'behnam' | 'siavash' | 'parisa'
 
 interface TagScreen {
   x: number
@@ -32,17 +32,26 @@ export const nameTagAnchor = new Vector3()
 export const javadTagAnchor = new Vector3()
 export const jaberTagAnchor = new Vector3()
 export const maryamTagAnchor = new Vector3()
+export const behnamTagAnchor = new Vector3()
+export const siavashTagAnchor = new Vector3()
+export const parisaTagAnchor = new Vector3()
 
 /** Screen-space projection of each anchor, written by NameTagAnchor. */
 const nameTagScreen: TagScreen = { x: 0, y: 0, visible: false }
 const javadTagScreen: TagScreen = { x: 0, y: 0, visible: false }
 const jaberTagScreen: TagScreen = { x: 0, y: 0, visible: false }
 const maryamTagScreen: TagScreen = { x: 0, y: 0, visible: false }
+const behnamTagScreen: TagScreen = { x: 0, y: 0, visible: false }
+const siavashTagScreen: TagScreen = { x: 0, y: 0, visible: false }
+const parisaTagScreen: TagScreen = { x: 0, y: 0, visible: false }
 
 function anchorFor(variant: TagVariant): Vector3 {
   if (variant === 'javad') return javadTagAnchor
   if (variant === 'jaber') return jaberTagAnchor
   if (variant === 'maryam') return maryamTagAnchor
+  if (variant === 'behnam') return behnamTagAnchor
+  if (variant === 'siavash') return siavashTagAnchor
+  if (variant === 'parisa') return parisaTagAnchor
   return nameTagAnchor
 }
 
@@ -50,6 +59,9 @@ function screenFor(variant: TagVariant): TagScreen {
   if (variant === 'javad') return javadTagScreen
   if (variant === 'jaber') return jaberTagScreen
   if (variant === 'maryam') return maryamTagScreen
+  if (variant === 'behnam') return behnamTagScreen
+  if (variant === 'siavash') return siavashTagScreen
+  if (variant === 'parisa') return parisaTagScreen
   return nameTagScreen
 }
 
