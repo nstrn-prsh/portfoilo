@@ -2,28 +2,27 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Nastaran Poursharif - React Developer & Frontend Developer',
-  description: 'Frontend Developer with 5+ years of experience specializing in React, TypeScript, and modern web technologies. Expert in building scalable applications for banking and healthcare sectors.',
-  keywords: 'React Developer, Frontend Developer, TypeScript, Next.js, JavaScript, Web Developer, Tehran, Iran',
+  title: 'Nastaran Poursharif — Senior Frontend Developer | React & TypeScript',
+  description:
+    'Explore the career world of Nastaran Poursharif — Senior Frontend Developer with 5+ years building scalable apps for fintech (Tejarat Bank) and healthtech (15M+ users). Interactive 3D portfolio.',
+  keywords:
+    'React Developer, Frontend Developer, TypeScript, Next.js, Redux Toolkit, 3D Portfolio, R3F, Tehran',
   authors: [{ name: 'Nastaran Poursharif' }],
-  creator: 'Nastaran Poursharif',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://nastaran-poursharif.vercel.app',
-    title: 'Nastaran Poursharif - React Developer & Frontend Developer',
-    description: 'Frontend Developer with 5+ years of experience specializing in React, TypeScript, and modern web technologies.',
+    url: 'https://portfolio-nastaran.vercel.app',
+    title: 'Nastaran Poursharif — Senior Frontend Developer',
+    description:
+      'An interactive 3D world documenting 5+ years of frontend engineering across fintech and healthtech at national scale.',
     siteName: 'Nastaran Poursharif Portfolio',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nastaran Poursharif - React Developer',
-    description: 'Frontend Developer with 5+ years of experience specializing in React and TypeScript.',
+    title: 'Nastaran Poursharif — Senior Frontend Developer',
+    description: 'Interactive 3D portfolio — scroll through a career world.',
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 }
 
 export default function RootLayout({
@@ -32,10 +31,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-slate-950 text-white antialiased font-sans">
-        {children}
-      </body>
+    <html lang="en">
+      <body className="antialiased font-sans">{children}</body>
     </html>
   )
 }

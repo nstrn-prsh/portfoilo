@@ -1,29 +1,56 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
 html {
-  scroll-behavior: smooth;
+  /* NOTE: no scroll-behavior:smooth here — it interacts badly with
+     layout changes during the scroll-driven journey (cascading smooth
+     scroll restarts). Nav clicks pass behavior:'smooth' explicitly. */
+  overflow-anchor: none;
 }
 
 body {
-  background-color: #020617;
-  color: white;
+  background-color: #bfe3f2; /* matches canvas clear color — no flash */
+  color: #0f172a;
+  overscroll-behavior-y: none;
 }
 
-* {
-  border-color: #1e293b;
+/* Custom scrollbar for content panels */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(94, 234, 212, 0.4);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(94, 234, 212, 0.7);
 }
 
-.text-gradient {
-  background: linear-gradient(to right, #60a5fa, #2563eb);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* The scroll track must not be selectable like text */
+[aria-hidden='true'] {
+  user-select: none;
 }
 
-.glass-effect {
-  background-color: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(30, 41, 59, 0.5);
+/* Mobile: the fixed world canvas must never swallow vertical swipes.
+   `pan-y` lets the browser scroll the journey document while taps still
+   reach R3F hotspots as click events. */
+canvas {
+  touch-action: pan-y;
+}
+
+/* Keep tap targets comfortable and kill double-tap zoom delays on UI chips */
+button {
+  touch-action: manipulation;
+}
+
+/* Respect reduced motion for DOM animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
