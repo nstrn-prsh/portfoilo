@@ -1,8 +1,7 @@
 import { personalInfo } from '@/data/portfolio'
+import Copyright from './Copyright'
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear()
-  
   const socialLinks = [
     {
       name: 'GitHub',
@@ -64,9 +63,7 @@ const Footer = () => {
           </p>
           
           {/* Copyright */}
-          <p className="text-slate-500 text-sm text-center">
-            © {currentYear} {personalInfo.name}. All rights reserved.
-          </p>
+          <Copyright />
         </div>
       </div>
     </footer>
