@@ -54,24 +54,35 @@ export function HUD() {
       {/* Right-side nav dots */}
       <nav
         aria-label="Journey sections"
-        className="fixed right-3 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col gap-1.5"
+        className="fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2"
       >
         {areas.map((a, i) => (
           <button
             key={a.id}
-            onClick={() => goToArea(i)}
+            onClick={(e) => {
+              // On mobile, dots are indicators only — no navigation
+              if (window.innerWidth < 640) {
+                e.preventDefault()
+                return
+              }
+              goToArea(i)
+            }}
             aria-label={`Go to ${a.navLabel}`}
             aria-current={i === activeIndex ? 'true' : undefined}
             className="group relative flex items-center justify-end py-1 pl-2"
           >
-            <span className="pointer-events-none absolute right-6 whitespace-nowrap rounded-md bg-slate-900/80 px-2 py-1 text-[11px] text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity border border-white/10">
+            <span className="pointer-events-none absolute right-7 whitespace-nowrap rounded-md bg-slate-900/85 px-2.5 py-1 text-[11px] text-slate-100 opacity-0 group-hover:opacity-100 transition-opacity border border-white/15 shadow-lg hidden sm:block">
               {a.navLabel}
             </span>
             <span
-              className={`block rounded-full transition-all duration-300 ${
+              className={`block rounded-full transition-all duration-300 border ${
                 i === activeIndex
-                  ? 'w-2.5 h-2.5 bg-teal-300 shadow-[0_0_10px_rgba(94,234,212,0.8)]'
-                  : 'w-2 h-2 bg-white/30 group-hover:bg-white/60'
+                  ? 'w-3 h-3 bg-teal-300 border-teal-200/60 shadow-[0_0_12px_rgba(94,234,212,0.9)]'
+                  : 'w-2 h-2 bg-white/40 border-white/20 group-hover:bg-white/70'
+              } ${
+                i === activeIndex
+                  ? 'animate-pulse sm:animate-none'
+                  : ''
               }`}
             />
           </button>
