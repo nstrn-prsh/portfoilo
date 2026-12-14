@@ -38,7 +38,7 @@ export function HUD() {
       <div className="fixed top-3 left-3 z-30 pointer-events-none select-none sm:top-4 sm:left-4">
         <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10 px-3 py-2 sm:px-4 sm:py-2.5">
           <div className="text-[13px] sm:text-sm font-semibold text-white leading-tight">Nastaran Poursharif</div>
-          <div className="text-[10px] sm:text-[11px] text-slate-400">Senior Frontend Developer</div>
+          <div className="text-[10px] sm:text-[11px] text-slate-400">  Frontend Developer</div>
         </div>
       </div>
 

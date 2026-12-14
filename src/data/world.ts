@@ -89,7 +89,7 @@ export interface AreaMeta {
 
 export const profile: Profile = {
   name: 'Nastaran Poursharif',
-  title: 'Senior Frontend Developer — React & TypeScript',
+  title: '  Frontend Developer — React & TypeScript',
   tagline: '+5 years building scalable web applications',
   intro:
     'I build scalable, complex, and meaningful web experiences. I enjoy turning challenging engineering problems into elegant, maintainable products.',
@@ -384,7 +384,7 @@ export const areas: AreaMeta[] = [
     id: 'welcome',
     navLabel: 'Welcome',
     title: 'Welcome to my world',
-    subtitle: 'Nastaran Poursharif — Senior Frontend Developer',
+    subtitle: 'Nastaran Poursharif —   Frontend Developer',
     signLabel: 'WELCOME',
   },
   {

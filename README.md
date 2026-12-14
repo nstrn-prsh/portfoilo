@@ -129,7 +129,7 @@ MIT
 
 ## 📧 Contact
 
-**Nastaran Poursharif** — Senior Frontend Developer
+**Nastaran Poursharif** —   Frontend Developer
 
 - Email: nastaran.poursharif.98@gmail.com
 - LinkedIn: [nastaran-poursharif](https://linkedin.com/in/nastaran-poursharif)
