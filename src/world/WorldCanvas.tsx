@@ -17,6 +17,7 @@ import { Character } from './three/Character'
 import { Duck } from './three/Duck'
 import { NameTagAnchor } from './three/NameTag'
 import { CameraRig } from './three/CameraRig'
+import { AmbientSounds } from './three/AmbientSounds'
 import { Landmarks } from './three/Landmarks'
 import { journey, useJourneyUI } from '@/store/journey'
 
@@ -102,6 +103,7 @@ export function WorldCanvas() {
           <NameTagAnchor variant="siavash" />
           <NameTagAnchor variant="parisa" />
           <CameraRig reducedMotion={prefersReducedMotion} />
+          <AmbientSounds />
         </Suspense>
       </PerformanceMonitor>
       </Canvas>

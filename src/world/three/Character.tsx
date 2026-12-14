@@ -11,7 +11,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Color, DoubleSide, Group, MathUtils, Vector3 } from 'three'
-import { journey } from '@/store/journey'
+import { journey, audioChannel } from '@/store/journey'
 import { pathCurve } from '@/world/layout'
 import { nameTagAnchor } from './NameTag'
 
@@ -150,7 +150,7 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
     osc.type = 'sine'
     osc.frequency.setValueAtTime(130, t)
     osc.frequency.exponentialRampToValueAtTime(55, t + 0.06)
-    gain.gain.setValueAtTime(0.1, t)
+    gain.gain.setValueAtTime(audioChannel.muted ? 0.001 : 0.1 * audioChannel.volume, t)
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09)
     osc.connect(gain)
     gain.connect(audioCtx.destination)

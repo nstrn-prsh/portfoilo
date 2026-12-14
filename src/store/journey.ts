@@ -19,6 +19,14 @@ export const journey = {
   current: 0,
 }
 
+/** Mutable audio volume channel — read every frame by AmbientSounds. */
+export const audioChannel = {
+  /** 0 → 1 master volume. */
+  volume: 0.5,
+  /** Muted flag. */
+  muted: false,
+}
+
 export function setJourneyTarget(t: number) {
   journey.target = Math.min(1, Math.max(0, t))
 }
@@ -32,12 +40,19 @@ interface JourneyUIState {
    *  the first "Get Started" (the world stays mounted behind the gate). */
   started: boolean
   cvOpen: boolean
+  /** Sound controls (low-frequency — only changes on user interaction). */
+  soundMuted: boolean
+  soundVolume: number
+  soundMenuOpen: boolean
   setActiveArea: (area: AreaId) => void
   openPanel: (id: string | null) => void
   setQuality: (q: 'high' | 'low') => void
   setPrefersReducedMotion: (v: boolean) => void
   start: () => void
   setCvOpen: (v: boolean) => void
+  toggleMute: () => void
+  setVolume: (v: number) => void
+  setSoundMenuOpen: (v: boolean) => void
 }
 
 export const useJourneyUI = create<JourneyUIState>((set) => ({
@@ -47,10 +62,25 @@ export const useJourneyUI = create<JourneyUIState>((set) => ({
   prefersReducedMotion: false,
   started: false,
   cvOpen: true,
+  soundMuted: false,
+  soundVolume: 0.5,
+  soundMenuOpen: false,
   setActiveArea: (activeArea) => set({ activeArea }),
   openPanel: (openPanelId) => set({ openPanelId }),
   setQuality: (quality) => set({ quality }),
   setPrefersReducedMotion: (prefersReducedMotion) => set({ prefersReducedMotion }),
   start: () => set({ started: true, cvOpen: false }),
   setCvOpen: (cvOpen) => set({ cvOpen }),
+  toggleMute: () =>
+    set((s) => {
+      const muted = !s.soundMuted
+      audioChannel.muted = muted
+      return { soundMuted: muted }
+    }),
+  setVolume: (v) => {
+    const clamped = Math.min(1, Math.max(0, v))
+    audioChannel.volume = clamped
+    set({ soundVolume: clamped })
+  },
+  setSoundMenuOpen: (soundMenuOpen) => set({ soundMenuOpen }),
 }))

@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FileText, MousePointer2, ChevronDown } from 'lucide-react'
+import { FileText, MousePointer2, ChevronDown, Volume2, VolumeX } from 'lucide-react'
 import { useJourneyUI } from '@/store/journey'
 import { goToArea } from '@/hooks/useScrollJourney'
 import { areas } from '@/data/world'
@@ -16,6 +16,10 @@ export function HUD() {
   const activeArea = useJourneyUI((s) => s.activeArea)
   const openPanel = useJourneyUI((s) => s.openPanel)
   const setCvOpen = useJourneyUI((s) => s.setCvOpen)
+  const soundMuted = useJourneyUI((s) => s.soundMuted)
+  const soundVolume = useJourneyUI((s) => s.soundVolume)
+  const toggleMute = useJourneyUI((s) => s.toggleMute)
+  const setVolume = useJourneyUI((s) => s.setVolume)
   const [showHint, setShowHint] = useState(true)
 
   const activeIndex = areas.findIndex((a) => a.id === activeArea)
@@ -138,6 +142,66 @@ export function HUD() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Sound controls — left side, always visible */}
+      <div className="fixed left-3 top-1/2 -translate-y-1/2 z-30 sm:left-4">
+        <div className="rounded-xl bg-slate-900/70 backdrop-blur-md border border-white/10 px-3 py-3 w-[130px] sm:w-[150px]">
+          {/* Header */}
+          <div className="flex items-center gap-1.5 mb-2.5">
+            {soundMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-red-300" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-teal-300" />
+            )}
+            <span className="text-[11px] font-semibold text-white">Sound</span>
+          </div>
+
+          {/* Mute toggle */}
+          <button
+            onClick={toggleMute}
+            className="flex items-center gap-2 w-full mb-2.5"
+          >
+            <div
+              className={`relative w-8 h-[18px] rounded-full transition-colors flex-shrink-0 ${
+                soundMuted ? 'bg-slate-600' : 'bg-teal-500'
+              }`}
+            >
+              <div
+                className={`absolute top-[2px] w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
+                  soundMuted ? 'left-[2px]' : 'left-[18px]'
+                }`}
+              />
+            </div>
+            <span className="text-[10px] text-slate-300">
+              {soundMuted ? 'Off' : 'On'}
+            </span>
+          </button>
+
+          {/* Volume slider */}
+          <div className={soundMuted ? 'opacity-35 pointer-events-none' : ''}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-slate-400">Vol</span>
+              <span className="text-[10px] text-slate-300 tabular-nums">
+                {Math.round(soundVolume * 100)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={soundVolume}
+              onChange={(e) => setVolume(parseFloat(e.target.value))}
+              className="w-full h-1.5 rounded-full appearance-none bg-slate-700 cursor-pointer
+                [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
+                [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-teal-400
+                [&::-webkit-slider-thumb]:shadow-[0_0_6px_rgba(94,234,212,0.5)]
+                [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3
+                [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-teal-400 [&::-moz-range-thumb]:border-0"
+            />
+          </div>
+        </div>
+      </div>
     </>
   )
 }
