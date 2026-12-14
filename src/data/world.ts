@@ -418,7 +418,7 @@ export const areas: AreaMeta[] = [
   {
     id: 'achievements',
     navLabel: 'Awards',
-    title: 'The Verdant Valley',
+    title: 'The Rainy City',
     subtitle: 'Awards & education',
     signLabel: 'AWARDS',
   },

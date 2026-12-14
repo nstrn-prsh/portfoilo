@@ -135,7 +135,7 @@ export function Fallback2D() {
         ))}
       </Section>
 
-      <Section id="achievements" kicker="Area 06" title="The Verdant Valley">
+      <Section id="achievements" kicker="Area 06" title="The Rainy City">
         <ul className="grid gap-2">
           {awards.map((a) => (
             <li key={a.year + a.title} className="rounded-lg border border-slate-200 bg-white p-3">

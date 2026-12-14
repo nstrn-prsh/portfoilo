@@ -242,7 +242,7 @@ const PANEL_BODIES: Record<string, { title: string; subtitle?: string; body: Rea
     body: <ExperiencePanel exp={avihangExperience} />,
   },
   freelance: { title: 'Wildflower Meadow', subtitle: 'Freelance & independent work', body: <FreelanceBody /> },
-  achievements: { title: 'The Verdant Valley', body: <AchievementsBody /> },
+  achievements: { title: 'The Rainy City', body: <AchievementsBody /> },
   contact: { title: "Let's build something", body: <ContactBody /> },
 
   // per-object panels (hotspots)

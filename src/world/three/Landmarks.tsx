@@ -11,11 +11,13 @@
 import { useMemo, useRef, useState } from 'react'
 import { useCursor } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { CanvasTexture, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorSpace } from 'three'
-import { STOPS } from '@/world/layout'
+import { CanvasTexture, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, SRGBColorSpace, Vector3 } from 'three'
+import type { InstancedMesh } from 'three'
+import { pathCurve, STOPS } from '@/world/layout'
 import { areas } from '@/data/world'
 import { useJourneyUI } from '@/store/journey'
 import { behnamTagAnchor, javadTagAnchor, jaberTagAnchor, maryamTagAnchor, parisaTagAnchor, siavashTagAnchor } from './NameTag'
+import { ISLANDS } from './Terrain'
 
 /** Floating beacon marking an inspectable object. */
 function Beacon({
@@ -114,9 +116,12 @@ function Pine({
 function RoundTree({
   position,
   scale = 1,
+  leaf = '#388e3c',
 }: {
   position: [number, number, number]
   scale?: number
+  /** foliage color — overrides the default green (for colorful groves) */
+  leaf?: string
 }) {
   return (
     <group position={position} scale={scale}>
@@ -126,33 +131,7 @@ function RoundTree({
       </mesh>
       <mesh castShadow position={[0, 1.9, 0]}>
         <icosahedronGeometry args={[0.95, 0]} />
-        <meshStandardMaterial color="#388e3c" roughness={0.95} flatShading />
-      </mesh>
-    </group>
-  )
-}
-
-/** Snow-capped rocky peak: rock cone + white tip cone. */
-function SnowPeak({
-  position,
-  radius,
-  height,
-  rock = '#78909c',
-}: {
-  position: [number, number, number]
-  radius: number
-  height: number
-  rock?: string
-}) {
-  return (
-    <group position={position}>
-      <mesh castShadow position={[0, height / 2, 0]}>
-        <coneGeometry args={[radius, height, 7]} />
-        <meshStandardMaterial color={rock} roughness={0.95} flatShading />
-      </mesh>
-      <mesh castShadow position={[0, height * 0.82, 0]}>
-        <coneGeometry args={[radius * 0.42, height * 0.4, 7]} />
-        <meshStandardMaterial color="#f5f9fc" roughness={0.8} flatShading />
+        <meshStandardMaterial color={leaf} roughness={0.95} flatShading />
       </mesh>
     </group>
   )
@@ -223,6 +202,20 @@ function Flower({
   )
 }
 
+/** Small grass tuft: three thin crossed blades. */
+function GrassTuft({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {[0, 1.05, 2.1].map((ry, i) => (
+        <mesh key={i} position={[0, 0.16, 0]} rotation={[0.12 * (i - 1), ry, 0.1]}>
+          <coneGeometry args={[0.035, 0.34, 4]} />
+          <meshStandardMaterial color={i === 1 ? '#7cb342' : '#689f38'} roughness={1} flatShading />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 // ------------------------------------------------------- Area 1: Welcome
 
 /** Cove: wooden dock, moored boat, reeds and a lookout rock. */
@@ -230,13 +223,9 @@ function WelcomeArea() {
   const stop = STOPS[0].stop
   return (
     <group position={[stop.x, stop.y, stop.z]}>
-      {/* wooden dock reaching into the water */}
-      <mesh receiveShadow position={[0, 0.08, 3]}>
-        <boxGeometry args={[3, 0.16, 8]} />
-        <meshStandardMaterial color="#c9a06c" roughness={1} />
-      </mesh>
+
       {/* signpost */}
-      <group position={[2.2, 0, 0.5]}>
+      <group position={[2.2, 0, -3]}>
         <mesh castShadow position={[0, 1.1, 0]}>
           <cylinderGeometry args={[0.07, 0.09, 2.2, 6]} />
           <meshStandardMaterial color="#8d6e63" />
@@ -250,8 +239,8 @@ function WelcomeArea() {
           <meshStandardMaterial color="#4fc3f7" roughness={0.8} />
         </mesh>
       </group>
-      {/* moored boat */}
-      <Boat position={[-4, -0.35, 5]} />
+      {/* moored boat — sits in the water beside the dock */}
+      <Boat position={[-4, -0.2, 5]} />
       {/* reeds near the dock */}
       {([
         [1.8, 6.2],
@@ -369,11 +358,11 @@ function SkillsArea() {
   const stop = STOPS[1].stop
 
   const hills = [
-    { dx: -4, dz: -2, r: 1.5, h: 1.1, color: '#ff8a65', id: 'skills-core' },
+    { dx: -4, dz: 2, r: 1.5, h: 1.1, color: '#ff8a65', id: 'skills-core' },
     { dx: -1.6, dz: -4.2, r: 1.7, h: 1.3, color: '#4fc3f7', id: 'skills-frontend' },
     { dx: 1.6, dz: -4.2, r: 1.7, h: 1.3, color: '#aed581', id: 'skills-architecture' },
     { dx: 4, dz: -2, r: 1.5, h: 1.1, color: '#ffd54f', id: 'skills-testing' },
-    { dx: 0, dz: -0.4, r: 1.9, h: 1.5, color: '#ba68c8', id: 'skills-other' },
+    { dx:2, dz: 3, r: 1.9, h: 1.5, color: '#ba68c8', id: 'skills-other' },
   ]
 
   return (
@@ -1239,11 +1228,11 @@ function TataArea() {
   const stop = (STOPS.find((s) => s.id === 'tata') ?? STOPS[3]).stop
 
   const peaks = [
-    { dx: -4.5, dz: -3, r: 2.4, h: 6.5, color: '#7986cb', id: 'tata-baharestan' },
-    { dx: -1.2, dz: -4.5, r: 2.9, h: 9, color: '#5c6bc0', id: 'tata-porsan' },
+    { dx: 4.5, dz: -3, r: 2.4, h: 6.5, color: '#7986cb', id: 'tata-baharestan' },
+    { dx: -1.2, dz: -6, r: 2.9, h: 6, color: '#5c6bc0', id: 'tata-porsan' },
     { dx: 2.2, dz: -3.4, r: 2.2, h: 5.5, color: '#8c9eff', id: 'tata-portal' },
-    { dx: 4.8, dz: -1, r: 1.9, h: 4.2, color: '#9fa8da', id: 'tata-design-system' },
-    { dx: -5.2, dz: 1.2, r: 1.9, h: 4.6, color: '#7986cb', id: 'tata-negarestan' },
+    { dx: 4.8, dz: -0.5, r: 1.9, h: 5, color: '#9fa8da', id: 'tata-design-system' },
+    { dx: 5.2, dz: 2, r: 1.9, h: 4.6, color: '#7986cb', id: 'tata-negarestan' },
   ]
 
   return (
@@ -1281,14 +1270,17 @@ function TataArea() {
       <Boulder position={[-2.5, 0.25, 0.8]} scale={1.1} />
       <Boulder position={[3, 0.2, -0.5]} scale={0.8} />
       {/* the team on the dirt's front edge, in the open strip between the
-          TATA BANK sign and the rock at the front of the dirt — spread out
-          and facing the camera vantage (SE). Javad stands behind his desk
-          so he types toward us; Jaber smokes, Maryam hops, Behnam dances. */}
-      <ComputerDesk position={[1.9, 0, 3.3]} rotation={0.71} />
-      <Javad position={[1.3, 0, 2.6]} rotation={0.5} />
-      <Jaber position={[4.6, 0, 3.8]} rotation={0.46} />
-      <Maryam position={[1.0, 0, 4.3]} rotation={0.46} />
-      <DancingBoy position={[3.3, 0, 5.0]} rotation={0.46} />
+          TATA BANK sign and the rock at the front of the dirt — spread out,
+          all facing the settled vantage (SE, where the visitor arrives).
+          Javad stands behind his desk with the monitor turned to him. */}
+      <ComputerDesk position={[0.5, 0, 4.3]} rotation={-3.5} />
+      <Javad position={[1.0, 0, 3.0]} rotation={-0.47} />
+      <Jaber position={[1.0, 0, 6.4]} rotation={-0.47} />
+      {/* Maryam & behnam shifted to the left side and turned to face the
+          bottom of the monitor (toward the visitor/camera) instead of the
+          right edge. */}
+      <Maryam position={[-2.0, 0, 4.0]} rotation={-0.6} />
+      <DancingBoy position={[-1.5, 0, 5.6]} rotation={-0.6} />
     </group>
   )
 }
@@ -1385,6 +1377,55 @@ function AvihangArea() {
 // -------------------------------------------------------- Area: Freelance
 
 /** Wildflower Meadow — three glowing flower blooms, one per client. */
+/** A small bird flying in a lazy loop above the meadow. */
+function Bird({ ox = 0, oy = 10, oz = 0, speed = 1, phase = 0 }: { ox?: number; oy?: number; oz?: number; speed?: number; phase?: number }) {
+  const ref = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    const g = ref.current
+    if (!g) return
+    const t = clock.elapsedTime * speed + phase
+    g.position.set(ox + Math.sin(t) * 2.5, oy + Math.cos(t * 0.6) * 1.2, oz + Math.sin(t * 1.1) * 1.5)
+    g.rotation.y = Math.atan2(Math.cos(t) * 2.5, 0)
+    g.rotation.z = Math.sin(t) * 0.2
+  })
+  return (
+    <group ref={ref}>
+      <mesh castShadow position={[0, 0, 0]}>
+        <boxGeometry args={[0.28, 0.06, 0.45]} />
+        <meshStandardMaterial color="#263238" roughness={0.9} flatShading />
+      </mesh>
+      <mesh castShadow position={[0.02, 0, 0]}>
+        <sphereGeometry args={[0.05, 6, 6]} />
+        <meshStandardMaterial color="#263238" roughness={0.9} />
+      </mesh>
+    </group>
+  )
+}
+
+/** A small school of fish swimming in the cove. */
+function Fish({ i = 0 }: { i?: number }) {
+  const ref = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    const g = ref.current
+    if (!g) return
+    const t = clock.elapsedTime * 1.4 + i
+    g.position.set(Math.sin(t) * 1.6, Math.sin(t * 0.8) * 0.35, Math.cos(t * 1.2) * 1.2)
+    g.rotation.y = Math.atan2(Math.cos(t) * 1.6, Math.sin(t) * 1.6)
+  })
+  return (
+    <group ref={ref}>
+      <mesh castShadow position={[0, 0, 0]}>
+        <boxGeometry args={[0.22, 0.06, 0.1]} />
+        <meshStandardMaterial color="red" roughness={0.4} />
+      </mesh>
+      <mesh castShadow position={[0.13, 0, 0]}>
+        <coneGeometry args={[0.05, 0.1, 6]} />
+        <meshStandardMaterial color="#4fc3f7" roughness={0.4} />
+      </mesh>
+    </group>
+  )
+}
+
 function FreelanceArea() {
   const openPanel = useJourneyUI((s) => s.openPanel)
   const stop = STOPS[4].stop
@@ -1396,15 +1437,33 @@ function FreelanceArea() {
   ]
 
   // deterministic scatter so the meadow looks rich but stable
-  const flowers = Array.from({ length: 26 }, (_, i) => {
+  const flowers = Array.from({ length: 64 }, (_, i) => {
     const a = (i * 2.39996) % (Math.PI * 2) // golden-angle scatter
-    const r = 1.6 + ((i * 37) % 100) / 100 * 4.4
-    const palette = ['#f48fb1', '#ffd54f', '#ff8a65', '#ba68c8', '#fff176', '#ef9a9a']
+    const r = 1.4 + ((i * 37) % 100) / 100 * 4.9
+    const palette = [
+      '#f48fb1', '#ffd54f', '#ff8a65', '#ba68c8', '#fff176', '#ef9a9a',
+      '#4fc3f7', '#ce93d8', '#ff7043', '#f06292', '#aed581', '#fff59d',
+    ]
     return {
       p: [Math.cos(a) * r, 0, Math.sin(a) * r * 0.7 + 0.5] as [number, number, number],
-      color: palette[i % palette.length],
+      color: palette[(i * 5) % palette.length],
     }
   })
+
+  // grass tufts filling the gaps between blooms
+  const tufts = Array.from({ length: 30 }, (_, i) => {
+    const a = (i * 2.39996 + 1.1) % (Math.PI * 2)
+    const r = 1.2 + ((i * 61) % 100) / 100 * 5.2
+    return [Math.cos(a) * r, 0, Math.sin(a) * r * 0.7 + 0.5] as [number, number, number]
+  })
+
+  // colorful grove hugging the island's west edge, clear of the road
+  const grove = [
+    { p: [-5.6, 0, 3.4] as [number, number, number], s: 0.95, leaf: '#f06292' },
+    { p: [-4.4, 0, 4.6] as [number, number, number], s: 0.7, leaf: '#ba68c8' },
+    { p: [-6.1, 0, 1.4] as [number, number, number], s: 0.8, leaf: '#ffb74d' },
+    { p: [-3.6, 0, 5.6] as [number, number, number], s: 0.6, leaf: '#e57373' },
+  ]
 
   return (
     <group position={[stop.x, stop.y, stop.z]}>
@@ -1439,41 +1498,187 @@ function FreelanceArea() {
       {flowers.map((f, i) => (
         <Flower key={i} position={f.p} color={f.color} />
       ))}
+      {/* grass tufts between the blooms */}
+      {tufts.map((t, i) => (
+        <GrassTuft key={i} position={t} />
+      ))}
+      {/* colorful grove on the west edge */}
+      {grove.map((g, i) => (
+        <RoundTree key={i} position={g.p} scale={g.s} leaf={g.leaf} />
+      ))}
       <RoundTree position={[-5, 0, 1.5]} scale={0.85} />
-      <Boulder position={[5, 0.25, 1.2]} scale={0.9} />
-      <GrassHill position={[0, 0, 4.5]} radius={2.4} height={0.7} color="#9ccc65" />
+      <Boulder position={[7, 0.25, -2]} scale={0.9} />
+      {/* road kept clear — no hill on the boardwalk approach */}
+
+      {/* fish schooling in the cove */}
+      <group position={[6.5, -5, 0.5]}>
+        {[0, 1, 2, 3].map((i) => <Fish key={i} i={i} />)}
+      </group>
+
+      {/* birds flying in the sky above the meadow */}
+      <group>
+        <Bird ox={-5} oy={5} oz={-2} speed={0.9} phase={0} />
+        <Bird ox={1} oy={6} oz={2} speed={1.1} phase={2} />
+        <Bird ox={6} oy={7} oz={-4} speed={0.8} phase={4} />
+      </group>
     </group>
   )
 }
 
-// ---------------------------------------------- Area: Achievements (Valley)
+// -------------------------------------------- Area: Achievements (Rainy City)
 
-/** Snow-covered summit with a golden trophy beacon and two prize cairns. */
+const rainDummy = new Object3D()
+
+/** Procedural downpour — instanced streaks falling inside a soft cylinder. */
+function Rain({ count = 260, radius = 6.4, height = 6.5 }: { count?: number; radius?: number; height?: number }) {
+  const ref = useRef<InstancedMesh>(null)
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        a: (i * 2.39996) % (Math.PI * 2),
+        r: Math.sqrt(((i * 127) % 100) / 100) * radius,
+        speed: 5.5 + (((i * 53) % 100) / 100) * 3,
+        off: (((i * 91) % 100) / 100) * height,
+      })),
+    [count, radius, height],
+  )
+
+  useFrame(({ clock }) => {
+    const mesh = ref.current
+    if (!mesh) return
+    const t = clock.elapsedTime
+    for (let i = 0; i < count; i++) {
+      const s = seeds[i]
+      const y = height + 0.4 - ((t * s.speed + s.off) % (height + 0.6))
+      rainDummy.position.set(Math.cos(s.a) * s.r + Math.sin(t * 0.6 + i) * 0.06, y, Math.sin(s.a) * s.r)
+      rainDummy.rotation.set(0, 0, 0.09)
+      rainDummy.updateMatrix()
+      mesh.setMatrixAt(i, rainDummy.matrix)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+  })
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+      <boxGeometry args={[0.022, 0.55, 0.022]} />
+      <meshStandardMaterial color="#b3e5fc" transparent opacity={0.45} roughness={0.4} />
+    </instancedMesh>
+  )
+}
+
+/** A grey city district in the rain — wet plaza, glowing tower blocks,
+ *  low clouds and a steady downpour. The two glass kiosks remain the
+ *  clickable awards & education hotspots. */
 function AchievementsArea() {
   const openPanel = useJourneyUI((s) => s.openPanel)
   const stop = STOPS[5].stop
 
+  // tower-skin texture: bright happy facade with a grid of lit windows
+  const facade = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 128
+    canvas.height = 192
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#f5f7fa'
+    ctx.fillRect(0, 0, 128, 192)
+    // deterministic pseudo-random per window cell
+    const hash = (row: number, col: number) => {
+      const v = Math.sin(row * 127.1 + col * 311.7) * 43758.5453
+      return v - Math.floor(v)
+    }
+    const happy = ['#fff176', '#ffd54f', '#81d4fa', '#ff8a80', '#aed581', '#ce93d8']
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 6; col++) {
+        ctx.fillStyle = hash(row, col) > 0.35 ? happy[(row * 7 + col) % happy.length] : '#cfd8dc'
+        ctx.fillRect(10 + col * 19, 10 + row * 20, 11, 13)
+      }
+    }
+    const tex = new CanvasTexture(canvas)
+    tex.colorSpace = SRGBColorSpace
+    tex.anisotropy = 4
+    return tex
+  }, [])
+
+  const towers = [
+    { p: [2.8, 0, -2.4] as [number, number, number], w: 1.5, h: 4.8, d: 1.5 },
+    { p: [4.6, 0, -1.2] as [number, number, number], w: 1.25, h: 3.6, d: 1.25 },
+    { p: [5.0, 0, 1.0] as [number, number, number], w: 1.35, h: 5.2, d: 1.35 },
+    { p: [3.4, 0, 2.6] as [number, number, number], w: 1.1, h: 3.0, d: 1.1 },
+    { p: [1.0, 0, -4.4] as [number, number, number], w: 1.1, h: 2.6, d: 1.1 },
+    { p: [-3.8, 0, -3.4] as [number, number, number], w: 1.3, h: 3.4, d: 1.3 },
+    { p: [-4.6, 0, 1.8] as [number, number, number], w: 1.2, h: 4.2, d: 1.2 },
+  ]
+
   return (
     <group position={[stop.x, stop.y, stop.z]}>
-      {/* valley walls — a green bowl with openings for the road N and S */}
-      <GrassHill position={[-5.2, 0, -0.5]} radius={2.3} height={1.9} color="#7cb342" />
-      <GrassHill position={[-3.6, 0, -3.9]} radius={2.1} height={1.7} color="#8bc34a" />
-      <GrassHill position={[3.6, 0, -3.9]} radius={2.1} height={1.8} color="#9ccc65" />
-      <GrassHill position={[5.2, 0, -0.5]} radius={2.2} height={1.7} color="#8bc34a" />
-      <GrassHill position={[-4.3, 0, 3.1]} radius={1.9} height={1.4} color="#9ccc65" />
-      <GrassHill position={[4.3, 0, 3.1]} radius={1.9} height={1.5} color="#7cb342" />
-
-      {/* a quiet pond at the valley floor */}
-      <mesh receiveShadow position={[0, 0.035, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.9, 20]} />
-        <meshStandardMaterial color="#4fc3f7" roughness={0.25} metalness={0.1} />
+      {/* bright sunny plaza */}
+      <mesh receiveShadow position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[6.7, 26]} />
+        <meshStandardMaterial color="#f1f8e9" roughness={0.5} metalness={0.05} />
       </mesh>
-      <mesh position={[0, 0.02, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.9, 2.25, 20]} />
-        <meshStandardMaterial color="#b3e5fc" roughness={0.5} />
-      </mesh>
+      {/* puddles catching the grey light */}
+      {[
+        { p: [-1.3, 2.3], r: 0.85 },
+        { p: [3.5, -0.3], r: 0.6 },
+        { p: [0.7, -2.8], r: 0.5 },
+      ].map((pu) => (
+        <mesh key={`${pu.p[0]}${pu.p[1]}`} position={[pu.p[0], 0.035, pu.p[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[pu.r, 14]} />
+          <meshStandardMaterial color="#81d4fa" roughness={0.12} metalness={0.35} />
+        </mesh>
+      ))}
 
-      {/* two clickable prize cairns: awards & education */}
+      {/* tower blocks with lit windows */}
+      {towers.map((b, i) => (
+        <mesh key={i} castShadow position={[b.p[0], b.h / 2, b.p[2]]}>
+          <boxGeometry args={[b.w, b.h, b.d]} />
+          <meshStandardMaterial
+            map={facade}
+            emissive="#ffffff"
+            emissiveMap={facade}
+            emissiveIntensity={0.32}
+            roughness={0.85}
+          />
+        </mesh>
+      ))}
+
+      {/* fluffy white rainy clouds with a happy rainbow behind them */}
+      {[
+        { p: [-2.6, 7.0, -2.2] as [number, number, number], s: [3.0, 0.8, 2.0] as [number, number, number] },
+        { p: [2.4, 7.6, 1.2] as [number, number, number], s: [3.4, 0.9, 2.2] as [number, number, number] },
+        { p: [5.2, 6.8, -3.0] as [number, number, number], s: [2.6, 0.7, 1.8] as [number, number, number] },
+        { p: [-0.8, 8.0, 3.4] as [number, number, number], s: [2.8, 0.7, 1.9] as [number, number, number] },
+      ].map((c, i) => (
+        <mesh key={i} position={c.p} scale={c.s}>
+          <sphereGeometry args={[1, 10, 7]} />
+          <meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.9} />
+        </mesh>
+      ))}
+      {/* rainbow arching above the district */}
+      {[
+        '#ff6b6b', '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd', '#4834d4',
+      ].map((color, i) => (
+        <mesh
+          key={`rainbow-${i}`}
+          position={[0, 3.6, -7]}
+          rotation={[6, 0, 0]}
+          scale={[1, 1, 0.5]}
+        >
+          <torusGeometry args={[4.2 - i * 0.32, 0.05, 12, 12, Math.PI]} />
+          <meshStandardMaterial
+            color={color}
+            transparent
+            opacity={0.55}
+            emissive={color}
+            emissiveIntensity={0.2}
+          />
+        </mesh>
+      ))}
+
+      {/* the downpour */}
+      <Rain />
+
+      {/* two clickable glass kiosks: awards & education */}
       {[
         { dx: -2.9, dz: 0.9, id: 'ach-awards', color: '#ffd54f' },
         { dx: 2.9, dz: 0.9, id: 'ach-education', color: '#4dd0e1' },
@@ -1486,29 +1691,31 @@ function AchievementsArea() {
             openPanel(c.id)
           }}
         >
-          {/* stacked-stone cairn */}
-          <mesh castShadow position={[0, 0.45, 0]}>
-            <dodecahedronGeometry args={[0.75, 0]} />
-            <meshStandardMaterial color="#b0bec5" roughness={1} flatShading />
+          {/* glass kiosk tower */}
+          <mesh castShadow position={[0, 1.15, 0]}>
+            <boxGeometry args={[0.85, 2.3, 0.85]} />
+            <meshStandardMaterial
+              color="#4dd0e1"
+              emissive={c.color}
+              emissiveIntensity={0.22}
+              roughness={0.25}
+              metalness={0.4}
+              transparent
+              opacity={0.85}
+            />
           </mesh>
-          <mesh castShadow position={[0.1, 1.1, 0]} rotation={[0.4, 0.8, 0.2]}>
-            <dodecahedronGeometry args={[0.5, 0]} />
-            <meshStandardMaterial color="#cfd8dc" roughness={1} flatShading />
+          <mesh castShadow position={[0, 2.45, 0]}>
+            <boxGeometry args={[1.0, 0.12, 1.0]} />
+            <meshStandardMaterial color="#546e7a" roughness={0.6} metalness={0.3} />
           </mesh>
           {/* golden star trophy on top */}
-          <mesh castShadow position={[0, 1.75, 0]}>
+          <mesh castShadow position={[0, 2.95, 0]}>
             <octahedronGeometry args={[0.3, 0]} />
             <meshStandardMaterial color={c.color} metalness={0.6} roughness={0.25} />
           </mesh>
-          <Beacon color={c.color} position={[0, 2.6, 0]} panelId={c.id} />
+          <Beacon color={c.color} position={[0, 3.8, 0]} panelId={c.id} />
         </group>
       ))}
-
-      {/* pines on the valley walls and floor */}
-      <Pine position={[-5.2, 1.75, -0.5]} scale={0.7} color="#33691e" />
-      <Pine position={[5.2, 1.55, -0.5]} scale={0.65} />
-      <Pine position={[-2.6, 0, 3.6]} scale={0.6} />
-      <Boulder position={[-1.5, 0.2, 3]} scale={0.7} color="#b0bec5" />
     </group>
   )
 }
@@ -1517,6 +1724,7 @@ function AchievementsArea() {
 
 /** The Last Pier — a calm mountain lake, prayer flags and a wishing tree. */
 function ContactArea() {
+  const openPanel = useJourneyUI((s) => s.openPanel)
   const stop = STOPS[6].stop
   return (
     <group position={[stop.x, stop.y, stop.z]}>
@@ -1576,11 +1784,32 @@ function ContactArea() {
         </group>
       ))}
 
-      {/* distant peaks framing the finale */}
-      <SnowPeak position={[-6, 0, -8]} radius={3} height={6.5} rock="#7986cb" />
-      <SnowPeak position={[6.5, 0, -7.5]} radius={2.6} height={5.5} rock="#9fa8da" />
+      {/* a green valley embracing the lake — soft hills ring the far and side
+          edges, leaving the pier side open (no mountains here) */}
+      <GrassHill position={[-4.6, 0, -6.6]} radius={2.2} height={1.5} color="#7cb342" />
+      <GrassHill position={[-1.6, 0, -7.8]} radius={2.0} height={1.2} color="#8bc34a" />
+      <GrassHill position={[1.8, 0, -8.6]} radius={2.1} height={1.35} color="#9ccc65" />
+      <GrassHill position={[4.8, 0, -6.2]} radius={2.0} height={1.25} color="#7cb342" />
+      <GrassHill position={[5.4, 0, -2.8]} radius={1.7} height={1.0} color="#8bc34a" />
+      <GrassHill position={[-5.4, 0, -3.2]} radius={1.7} height={1.05} color="#9ccc65" />
+      {/* a little pond tucked into the valley floor */}
+      <mesh receiveShadow position={[-3.2, 0.03, -2.6]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.15, 16]} />
+        <meshStandardMaterial color="#4fc3f7" roughness={0.25} metalness={0.1} />
+      </mesh>
+      <mesh position={[-3.2, 0.02, -2.6]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.15, 1.4, 16]} />
+        <meshStandardMaterial color="#b3e5fc" roughness={0.5} />
+      </mesh>
+      <Pine position={[-4.6, 1.35, -4.6]} scale={0.6} color="#33691e" />
+      <Pine position={[4.8, 1.1, -4.2]} scale={0.55} />
       <Pine position={[-4.5, 0, 2]} scale={0.85} />
       <Boulder position={[4.2, 0.25, 2.5]} scale={0.9} />
+
+      {/* contact beacon — clickable diamond above the pier bench */}
+      <Beacon color="#4fc3f7" position={[0, 2.5, 3.6]} panelId="contact" />
+      {/* contact beacon — above the wishing tree */}
+      <Beacon color="#ffd54f" position={[2.8, 4.2, 0.5]} panelId="contact" />
     </group>
   )
 }
@@ -1592,7 +1821,15 @@ function ContactArea() {
  * canvas texture. Stands beside each stop so visitors always know which
  * section of the journey they're walking through.
  */
-function SectionSign({ label, position }: { label: string; position: [number, number, number] }) {
+function SectionSign({
+  label,
+  position,
+  rotation = 0,
+}: {
+  label: string
+  position: [number, number, number]
+  rotation?: number
+}) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 512
@@ -1617,7 +1854,7 @@ function SectionSign({ label, position }: { label: string; position: [number, nu
   }, [label])
 
   return (
-    <group position={position}>
+    <group position={position} rotation={[0, rotation, 0]}>
       {/* post */}
       <mesh castShadow position={[0, 0.75, 0]}>
         <cylinderGeometry args={[0.07, 0.09, 1.5, 6]} />
@@ -1636,18 +1873,62 @@ function SectionSign({ label, position }: { label: string; position: [number, nu
   )
 }
 
-/** One sign per journey stop, placed to the side of the walking path. */
+/**
+ * One sign per journey stop, standing beside the point where the walk path
+ * crosses INTO that area's green island top — so every green area announces
+ * itself right where you step onto it. The plank faces back along the road,
+ * toward the approaching visitor.
+ */
 function SectionSigns() {
-  // Signs stand to the side of each stop, clear of the walkway.
   return (
     <group>
       {areas.map((area, i) => {
         const stop = STOPS[i].stop
+        const greenR = ISLANDS[i].radius * 0.82
+        // walk the curve segment that approaches this stop and find where it
+        // first crosses the island's flat green top (i=0 starts there, so use
+        // its outbound crossing instead)
+        const from = i === 0 ? 0.002 : (i - 1) / 6 + 0.012
+        const to = i === 0 ? 1 / 6 - 0.012 : i / 6 - 0.012
+        const p = new Vector3()
+        const tangent = new Vector3()
+        let cross: Vector3 | null = null
+        for (let t = from; t <= to; t += 0.0015) {
+          pathCurve.getPointAt(t, p)
+          if (p.distanceTo(stop) <= greenR) {
+            cross = p.clone()
+            pathCurve.getTangentAt(t, tangent)
+            break
+          }
+        }
+        // fallback: the old beside-the-stop spot if no crossing was found
+        const base = cross ?? new Vector3(stop.x + 2.6, stop.y, stop.z + 2.2)
+        // step a little inward along the road so the post sits on the grass,
+        // then push it sideways, on the side that points toward the stop
+        const inward = cross
+          ? tangent.clone().multiplyScalar(0.55)
+          : new Vector3()
+        const side = new Vector3(-tangent.z, 0, tangent.x).normalize()
+        const toStop = new Vector3(stop.x - base.x, 0, stop.z - base.z)
+        if (side.dot(toStop) < 0) side.negate()
+        const sideDist = i === 4 ? 7 : 1.9
+        const pos = base.add(inward).add(side.multiplyScalar(sideDist))
+        // plank face (+z) points back along the road, at the approaching
+        // visitor so the lettering reads forward (not mirrored)
+        let rotation = Math.atan2(-tangent.x, -tangent.z)
+        // TATA sign faces the opposite way so it reads from this side of the road
+        if (i === 3) rotation += Math.PI
+        // Avihang sign turned a little to the left so it reads better from the road
+        if (i === 2) rotation += -1.25
+        // Freelance sign flipped 360° so it faces the incoming visitor
+        if (i === 4) rotation += Math.PI
+        if (i === 5) rotation += Math.PI
         return (
           <SectionSign
             key={area.id}
             label={area.signLabel}
-            position={[stop.x + 2.6, stop.y, stop.z + 2.2]}
+            position={[pos.x + (i === 3 ? -10 : 0) + (i === 4 ? 3: 0)+ (i === 5 ? -3: 0), pos.y, pos.z]}
+            rotation={rotation}
           />
         )
       })}

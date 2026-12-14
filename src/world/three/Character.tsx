@@ -8,7 +8,7 @@
 
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Color, DoubleSide, Group, MathUtils, Vector3 } from 'three'
 import { journey } from '@/store/journey'
@@ -96,8 +96,67 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
   const rightLeg = useRef<Group>(null)
   const fallGroup = useRef<Group>(null)
   const sideLocks = useRef<Group[]>([])
+  const umbrella = useRef<Group>(null)
 
-  const state = useRef({ lastT: 0, speed: 0, phase: 0, dir: 1 })
+  // Arrow-key movement offset applied on top of the scroll spline.
+  const keyOffset = new Vector3()
+  const keysPressed = { left: false, right: false, up: false, down: false }
+
+  // Lazily created audio context for the walking soundtrack.
+  let audioCtx: AudioContext | null = null
+
+  const state = useRef({ lastT: 0, speed: 0, phase: 0, dir: 1, stepTimer: 0 })
+
+  // Arrow-key controls so the visitor can walk Nastaran with the keyboard.
+  useEffect(() => {
+    const onDown = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase()
+      if (k === 'arrowleft') keysPressed.left = true
+      else if (k === 'arrowright') keysPressed.right = true
+      else if (k === 'arrowup') keysPressed.up = true
+      else if (k === 'arrowdown') keysPressed.down = true
+    }
+    const onUp = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase()
+      if (k === 'arrowleft') keysPressed.left = false
+      else if (k === 'arrowright') keysPressed.right = false
+      else if (k === 'arrowup') keysPressed.up = false
+      else if (k === 'arrowdown') keysPressed.down = false
+    }
+    window.addEventListener('keydown', onDown)
+    window.addEventListener('keyup', onUp)
+    return () => {
+      window.removeEventListener('keydown', onDown)
+      window.removeEventListener('keyup', onUp)
+    }
+  }, [])
+
+  /** Tiny synthesised footstep tap — no external audio asset required. */
+  function playFootstep() {
+    if (typeof window === 'undefined') return
+    if (!audioCtx) {
+      try {
+        audioCtx = new AudioContext()
+      } catch {
+        return
+      }
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume()
+    }
+    const t = audioCtx.currentTime
+    const osc = audioCtx.createOscillator()
+    const gain = audioCtx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(130, t)
+    osc.frequency.exponentialRampToValueAtTime(55, t + 0.06)
+    gain.gain.setValueAtTime(0.1, t)
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09)
+    osc.connect(gain)
+    gain.connect(audioCtx.destination)
+    osc.start(t)
+    osc.stop(t + 0.09)
+  }
 
   useFrame((_, delta) => {
     const g = root.current
@@ -111,12 +170,31 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
     pathCurve.getPointAt(t, tmpPos)
     pathCurve.getTangentAt(t, tmpTangent)
 
+    // Hold an umbrella while passing through the rainy city (achievements).
+    const inRain = t > 0.78 && t < 0.92
+    if (umbrella.current) umbrella.current.visible = inRain
+
     // Movement speed (units/sec along path) drives the walk cycle.
     const dist = tmpPos.distanceTo(g.position)
     const speed = dist / Math.max(delta, 1e-4)
     const s = state.current
     s.speed = MathUtils.lerp(s.speed, speed, 0.15)
-    g.position.copy(tmpPos)
+
+    // Arrow-key movement (keyboard overrides the scroll spline while held).
+    const move = new Vector3()
+    if (keysPressed.left) move.x -= 1
+    if (keysPressed.right) move.x += 1
+    if (keysPressed.up) move.z -= 1
+    if (keysPressed.down) move.z += 1
+    const steering = move.lengthSq() > 0
+    if (steering) {
+      move.normalize().multiplyScalar(4.5 * delta)
+      keyOffset.add(move)
+      g.rotation.y = Math.atan2(move.x, move.z)
+    } else {
+      keyOffset.multiplyScalar(1 - Math.min(1, 6 * delta)) // drift back onto the path
+    }
+    g.position.copy(tmpPos).add(keyOffset)
     // Keep the floating name tag anchored just above her head.
     nameTagAnchor.set(g.position.x, g.position.y + 1.55, g.position.z)
 
@@ -127,7 +205,7 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
 
     // Face travel direction (only when actually moving) — when walking
     // backward she turns around so she faces down the road, never moonwalks.
-    if (s.speed > 0.05) {
+    if (s.speed > 0.05 && !steering) {
       let heading = Math.atan2(tmpTangent.x, tmpTangent.z)
       if (s.dir < 0) heading += Math.PI
       g.rotation.y = MathUtils.damp(g.rotation.y, heading, 8, delta)
@@ -136,6 +214,19 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
     // Procedural animation.
     const walkBlend = MathUtils.clamp(s.speed / 3, 0, 1)
     s.phase += delta * (4 + s.speed * 2.2)
+
+    // Walking soundtrack — footstep taps whenever Nastaran is moving.
+    if (walkBlend > 0.15) {
+      const stepRate = 2.2 + s.speed * 1.6
+      s.stepTimer += delta
+      if (s.stepTimer > 1 / stepRate) {
+        playFootstep()
+        s.stepTimer = 0
+      }
+    } else {
+      s.stepTimer = 0
+    }
+
     const swing = Math.sin(s.phase) * 0.9 * walkBlend
     const breathe = reducedMotion ? 0 : Math.sin(s.phase * 0.4) * 0.02
 
@@ -199,6 +290,13 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
           <sphereGeometry args={[0.2, 20, 16]} />
           <meshStandardMaterial color={SKIN} roughness={0.7} />
         </mesh>
+        {/* eyes — set just under the hairline so they sit on skin, not hair */}
+        {[-0.068, 0.068].map((x) => (
+          <mesh key={`eye${x}`} position={[x, 0.745, 0.19]}>
+            <sphereGeometry args={[0.023, 8, 6]} />
+            <meshStandardMaterial color="#3b2f2f" roughness={0.4} />
+          </mesh>
+        ))}
         {/* hair — curly: cap + ring of curl spheres + back curls */}
         <mesh castShadow position={[0, 0.84, -0.03]}>
           <sphereGeometry args={[0.215, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
@@ -310,6 +408,18 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
         <mesh castShadow position={[0, -0.44, 0.04]}>
           <boxGeometry args={[0.12, 0.08, 0.22]} />
           <meshStandardMaterial color={SHOE} roughness={0.6} />
+        </mesh>
+      </group>
+
+      {/* umbrella — Nastaran holds it while walking through the rainy city */}
+      <group ref={umbrella} position={[0, 1.33, 0.1]}>
+        <mesh castShadow position={[0, 0.42, 0]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.5, 10]} />
+          <meshStandardMaterial color="#6d4c41" roughness={0.8} />
+        </mesh>
+        <mesh castShadow position={[0, 1.0, 0]}>
+          <coneGeometry args={[0.5, 0.3, 16]} />
+          <meshStandardMaterial color="#fff176" transparent opacity={0.85} roughness={0.4} />
         </mesh>
       </group>
     </group>

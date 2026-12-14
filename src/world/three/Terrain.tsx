@@ -222,6 +222,7 @@ function RocksAndGrass() {
       const x = (rand() - 0.5) * 110
       const z = 14 - rand() * 125
       if (distToStops(x, z) < 3) continue
+      if (distToPath(x, z) < 2.5) continue // keep the boardwalk / road clear of rocks & grass
       if (!onIsland(x, z)) continue
       if (rand() > 0.5 && rocks.length < 26) {
         rocks.push({ p: new Vector3(x, 0.1, z), s: 0.25 + rand() * 0.5, rot: rand() * Math.PI })
@@ -326,7 +327,7 @@ function Ocean({ lowQuality }: { lowQuality: boolean }) {
 
 // -------------------------------------------------------------------- export
 
-const ISLANDS: { stop: string; radius: number; height: number; color: string }[] = [
+export const ISLANDS: { stop: string; radius: number; height: number; color: string }[] = [
   { stop: 'welcome', radius: 9, height: 1.4, color: '#8fce7a' },
   { stop: 'skills', radius: 12, height: 1.2, color: '#8fce7a' },
   { stop: 'avihang', radius: 12, height: 1.3, color: '#8fce7a' },

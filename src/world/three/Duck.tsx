@@ -29,12 +29,13 @@ const UP = new Vector3(0, 1, 0)
 const GAP = 1.35 // distance behind the character
 const SIDE = 0.4 // lateral offset so both fit on the boardwalk
 
-// Swim lane in the Contact lake (relative to the contact stop): an ellipse
-// wide in x, shallow in z — stays inside the water and clear of the pier.
+// Swim lane in the Contact lake (relative to the contact stop): a small
+// ellipse centred in the open water, well clear of the grassy hills that
+// ring the far shore — the duck never paddles onto land.
 const SWIM_CENTER_X = STOPS[6].stop.x
-const SWIM_CENTER_Z = STOPS[6].stop.z - 3.5
-const SWIM_RX = 3.0
-const SWIM_RZ = 1.5
+const SWIM_CENTER_Z = STOPS[6].stop.z - 3
+const SWIM_RX = 1.2
+const SWIM_RZ = 0.9
 
 export function Duck({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const root = useRef<Group>(null)
