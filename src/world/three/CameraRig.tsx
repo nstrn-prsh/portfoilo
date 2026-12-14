@@ -46,10 +46,11 @@ export function CameraRig({ reducedMotion = false }: { reducedMotion?: boolean }
     pitch: 0,
   })
 
-  // Pointer handlers for click-to-orbit
+  // Pointer handlers for click-to-orbit (disabled on mobile / touch)
   const onPointerDown = useCallback((e: PointerEvent) => {
-    // Only left button
+    // Only left button, and skip on touch devices (mobile)
     if (e.button !== 0) return
+    if (e.pointerType === 'touch') return
     const o = orbit.current
     o.dragging = true
     o.prevX = e.clientX
