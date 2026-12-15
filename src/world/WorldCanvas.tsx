@@ -102,6 +102,7 @@ export function WorldCanvas() {
           <NameTagAnchor variant="behnam" />
           <NameTagAnchor variant="siavash" />
           <NameTagAnchor variant="parisa" />
+          <NameTagAnchor variant="poroshat" />
           <CameraRig reducedMotion={prefersReducedMotion} />
           <AmbientSounds />
         </Suspense>

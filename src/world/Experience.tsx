@@ -118,6 +118,7 @@ export function Experience() {
           <NameTag variant="behnam" label="Behnam" />
           <NameTag variant="siavash" label="Siavash" />
           <NameTag variant="parisa" label="Parisa" />
+          <NameTag variant="poroshat" label="Porooshat" />
         </>
       )}
 

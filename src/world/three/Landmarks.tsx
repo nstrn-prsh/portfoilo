@@ -16,7 +16,7 @@ import type { InstancedMesh } from 'three'
 import { pathCurve, STOPS } from '@/world/layout'
 import { areas } from '@/data/world'
 import { useJourneyUI } from '@/store/journey'
-import { behnamTagAnchor, javadTagAnchor, jaberTagAnchor, maryamTagAnchor, parisaTagAnchor, siavashTagAnchor } from './NameTag'
+import { behnamTagAnchor, javadTagAnchor, jaberTagAnchor, maryamTagAnchor, parisaTagAnchor, siavashTagAnchor, poroshatTagAnchor } from './NameTag'
 import { ISLANDS } from './Terrain'
 
 /** Floating beacon marking an inspectable object. */
@@ -839,6 +839,260 @@ function Maryam({ position, rotation = 0 }: { position: [number, number, number]
 }
 
 /**
+ * Porooshat — a brave girl fighting a giant bug in the TATA field.
+ * She wields a sword and strikes at the massive insect beside her.
+ * Procedural battle animation with dynamic poses.
+ */
+function Porooshat({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
+  const root = useRef<Group>(null)
+  const bodyGroup = useRef<Group>(null)
+  const leftArm = useRef<Group>(null)
+  const rightArm = useRef<Group>(null)
+  const sword = useRef<Group>(null)
+  const bug = useRef<Group>(null)
+  const bugLegs = useRef<Group[]>([])
+
+  useFrame(({ clock }) => {
+    if (!root.current) return
+    const t = clock.elapsedTime
+
+    // Porooshat: dynamic fighting stance with sword strikes
+    const strike = Math.max(0, Math.sin(t * 3.2)) // 0 = ready, 1 = strike
+    
+    // Body leans into strikes
+    if (bodyGroup.current) {
+      bodyGroup.current.rotation.x = strike * 0.15
+      bodyGroup.current.rotation.z = Math.sin(t * 2.1) * 0.08
+      bodyGroup.current.position.y = Math.abs(Math.sin(t * 3.2)) * 0.05
+    }
+
+    // Right arm swings the sword
+    if (rightArm.current) {
+      rightArm.current.rotation.x = -0.8 - strike * 1.2
+      rightArm.current.rotation.z = 0.3 + strike * 0.4
+    }
+    
+    // Left arm guards
+    if (leftArm.current) {
+      leftArm.current.rotation.x = -0.5 + Math.sin(t * 2.8) * 0.2
+      leftArm.current.rotation.z = -0.6
+    }
+
+    // Sword follows the right arm with a slight delay
+    if (sword.current) {
+      sword.current.rotation.x = -0.3 - strike * 0.8
+      sword.current.rotation.z = Math.sin(t * 4) * 0.1
+    }
+
+    // Giant bug: writhing and recoiling from attacks
+    if (bug.current) {
+      bug.current.rotation.z = Math.sin(t * 2.5) * 0.15
+      bug.current.position.y = Math.abs(Math.sin(t * 2.5)) * 0.08
+      // Recoil when struck
+      const recoil = Math.max(0, Math.sin(t * 3.2 - 0.5))
+      bug.current.position.x = recoil * 0.15
+      bug.current.scale.setScalar(1 + recoil * 0.05)
+    }
+
+    // Bug legs: skittering motion
+    bugLegs.current.forEach((leg, i) => {
+      if (leg) {
+        leg.rotation.x = Math.sin(t * 8 + i * 1.2) * 0.4
+        leg.rotation.z = Math.cos(t * 6 + i * 0.8) * 0.2
+      }
+    })
+
+    // Floating name tag
+    root.current.getWorldPosition(poroshatTagAnchor)
+    poroshatTagAnchor.y += 1.7
+  })
+
+  return (
+    <group ref={root} position={position} rotation={[0, rotation, 0]} scale={1.1}>
+      {/* Porooshat — the warrior */}
+      <group ref={bodyGroup}>
+        {/* torso — battle-ready red tunic */}
+        <mesh castShadow position={[0, 0.62, 0]}>
+          <capsuleGeometry args={[0.12, 0.22, 6, 10]} />
+          <meshStandardMaterial color="#c62828" roughness={0.8} flatShading />
+        </mesh>
+        {/* gold belt */}
+        <mesh castShadow position={[0, 0.48, 0]}>
+          <cylinderGeometry args={[0.135, 0.135, 0.05, 12]} />
+          <meshStandardMaterial color="#ffc94d" roughness={0.35} metalness={0.45} />
+        </mesh>
+        {/* head */}
+        <mesh castShadow position={[0, 0.95, 0]}>
+          <sphereGeometry args={[0.145, 12, 10]} />
+          <meshStandardMaterial color="#f5c9a6" roughness={0.75} />
+        </mesh>
+        {/* long dark hair flowing behind */}
+        <mesh castShadow position={[0, 0.96, -0.08]}>
+          <capsuleGeometry args={[0.12, 0.25, 6, 10]} />
+          <meshStandardMaterial color="#2c2420" roughness={0.95} flatShading />
+        </mesh>
+        {/* determined eyes */}
+        {[-0.05, 0.05].map((x) => (
+          <mesh key={x} position={[x, 0.96, 0.13]}>
+            <sphereGeometry args={[0.016, 6, 6]} />
+            <meshStandardMaterial color="#3b2f2f" roughness={0.4} />
+          </mesh>
+        ))}
+        {/* right arm — wielding the sword */}
+        <group ref={rightArm} position={[0.17, 0.76, 0]}>
+          <mesh castShadow position={[0, -0.12, 0]}>
+            <capsuleGeometry args={[0.042, 0.16, 4, 8]} />
+            <meshStandardMaterial color="#c62828" roughness={0.8} />
+          </mesh>
+          {/* sword in hand */}
+          <group ref={sword} position={[0, -0.28, 0.05]}>
+            {/* blade */}
+            <mesh castShadow position={[0, 0.25, 0]}>
+              <boxGeometry args={[0.03, 0.45, 0.008]} />
+              <meshStandardMaterial color="#e0e0e0" roughness={0.2} metalness={0.8} />
+            </mesh>
+            {/* guard */}
+            <mesh position={[0, 0.02, 0]}>
+              <boxGeometry args={[0.12, 0.02, 0.02]} />
+              <meshStandardMaterial color="#ffc94d" roughness={0.3} metalness={0.5} />
+            </mesh>
+            {/* handle */}
+            <mesh position={[0, -0.05, 0]}>
+              <cylinderGeometry args={[0.015, 0.018, 0.1, 8]} />
+              <meshStandardMaterial color="#5d4037" roughness={0.8} />
+            </mesh>
+          </group>
+        </group>
+        {/* left arm — shield/guard */}
+        <group ref={leftArm} position={[-0.17, 0.76, 0]}>
+          <mesh castShadow position={[0, -0.12, 0]}>
+            <capsuleGeometry args={[0.042, 0.16, 4, 8]} />
+            <meshStandardMaterial color="#c62828" roughness={0.8} />
+          </mesh>
+          {/* small round shield */}
+          <mesh castShadow position={[-0.05, -0.2, 0.08]} rotation={[0, 0, 0.3]}>
+            <cylinderGeometry args={[0.08, 0.08, 0.02, 12]} />
+            <meshStandardMaterial color="#8d6e63" roughness={0.7} />
+          </mesh>
+        </group>
+      </group>
+      {/* legs — combat stance */}
+      <group position={[-0.08, 0.48, 0]} rotation={[0.1, 0, 0]}>
+        <mesh castShadow position={[0, -0.24, 0]}>
+          <capsuleGeometry args={[0.055, 0.34, 4, 8]} />
+          <meshStandardMaterial color="#4e342e" roughness={0.9} />
+        </mesh>
+        <mesh castShadow position={[0, -0.44, 0.03]}>
+          <boxGeometry args={[0.09, 0.07, 0.17]} />
+          <meshStandardMaterial color="#3e2723" roughness={0.7} />
+        </mesh>
+      </group>
+      <group position={[0.08, 0.48, 0]} rotation={[-0.15, 0, 0]}>
+        <mesh castShadow position={[0, -0.24, 0]}>
+          <capsuleGeometry args={[0.055, 0.34, 4, 8]} />
+          <meshStandardMaterial color="#4e342e" roughness={0.9} />
+        </mesh>
+        <mesh castShadow position={[0, -0.44, 0.03]}>
+          <boxGeometry args={[0.09, 0.07, 0.17]} />
+          <meshStandardMaterial color="#3e2723" roughness={0.7} />
+        </mesh>
+      </group>
+
+      {/* Giant Bug — the massive insect opponent, facing Porooshat */}
+      <group ref={bug} position={[1.8, 0, 1.3]} rotation={[0, Math.PI * 0.85, 0]} scale={0.4}>
+        {/* bulbous abdomen */}
+        <mesh castShadow position={[0, 0.35, -0.15]}>
+          <sphereGeometry args={[0.35, 12, 10]} />
+          <meshStandardMaterial color="#4a148c" roughness={0.7} flatShading />
+        </mesh>
+        {/* thorax */}
+        <mesh castShadow position={[0, 0.4, 0.15]}>
+          <sphereGeometry args={[0.25, 10, 8]} />
+          <meshStandardMaterial color="#6a1b9a" roughness={0.65} flatShading />
+        </mesh>
+        {/* head */}
+        <mesh castShadow position={[0, 0.38, 0.35]}>
+          <sphereGeometry args={[0.18, 10, 8]} />
+          <meshStandardMaterial color="#7b1fa2" roughness={0.6} flatShading />
+        </mesh>
+        {/* menacing red eyes */}
+        {[-0.08, 0.08].map((x) => (
+          <mesh key={x} position={[x, 0.42, 0.48]}>
+            <sphereGeometry args={[0.04, 8, 6]} />
+            <meshStandardMaterial color="#ff1744" emissive="#ff1744" emissiveIntensity={0.5} roughness={0.3} />
+          </mesh>
+        ))}
+        {/* mandibles */}
+        {[-0.06, 0.06].map((x, i) => (
+          <mesh key={i} position={[x, 0.32, 0.5]} rotation={[0.3, 0, i === 0 ? 0.3 : -0.3]}>
+            <coneGeometry args={[0.025, 0.12, 6]} />
+            <meshStandardMaterial color="#4a148c" roughness={0.5} />
+          </mesh>
+        ))}
+        {/* antennae */}
+        {[-0.1, 0.1].map((x, i) => (
+          <group key={i} position={[x, 0.52, 0.4]} rotation={[0.4, 0, i === 0 ? 0.3 : -0.3]}>
+            <mesh>
+              <cylinderGeometry args={[0.012, 0.008, 0.2, 6]} />
+              <meshStandardMaterial color="#4a148c" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.12, 0]}>
+              <sphereGeometry args={[0.025, 6, 6]} />
+              <meshStandardMaterial color="#e91e63" roughness={0.4} />
+            </mesh>
+          </group>
+        ))}
+        {/* six legs — skittering */}
+        {[
+          { x: -0.25, z: 0.1, phase: 0 },
+          { x: -0.28, z: -0.05, phase: 1 },
+          { x: -0.22, z: -0.2, phase: 2 },
+          { x: 0.25, z: 0.1, phase: 0.5 },
+          { x: 0.28, z: -0.05, phase: 1.5 },
+          { x: 0.22, z: -0.2, phase: 2.5 },
+        ].map((leg, i) => (
+          <group
+            key={i}
+            ref={(el) => { bugLegs.current[i] = el! }}
+            position={[leg.x, 0.25, leg.z]}
+            rotation={[0, 0, leg.x < 0 ? 0.6 : -0.6]}
+          >
+            {/* upper leg */}
+            <mesh castShadow position={[0, -0.08, 0]}>
+              <capsuleGeometry args={[0.025, 0.12, 4, 6]} />
+              <meshStandardMaterial color="#4a148c" roughness={0.7} />
+            </mesh>
+            {/* lower leg */}
+            <mesh castShadow position={[0, -0.2, 0.05]} rotation={[0.4, 0, 0]}>
+              <capsuleGeometry args={[0.02, 0.1, 4, 6]} />
+              <meshStandardMaterial color="#6a1b9a" roughness={0.7} />
+            </mesh>
+          </group>
+        ))}
+        {/* wing cases */}
+        {[-0.15, 0.15].map((x, i) => (
+          <mesh
+            key={i}
+            castShadow
+            position={[x, 0.5, -0.1]}
+            rotation={[0.2, 0, i === 0 ? 0.15 : -0.15]}
+          >
+            <boxGeometry args={[0.18, 0.35, 0.02]} />
+            <meshStandardMaterial 
+              color="#9c27b0" 
+              roughness={0.4} 
+              metalness={0.3}
+              transparent 
+              opacity={0.8}
+            />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+/**
  * DancingBoy — Behnam, grooving on the dirt next to Maryam. An alternating
  * arm-pump + hip-sway dance on a steady beat, with a little bounce.
  */
@@ -1281,6 +1535,8 @@ function TataArea() {
           right edge. */}
       <Maryam position={[-2.0, 0, 4.0]} rotation={-0.6} />
       <DancingBoy position={[-1.5, 0, 5.6]} rotation={-0.6} />
+      {/* Porooshat fighting the giant bug — positioned to the right of the team */}
+      <Porooshat position={[3.5, 0, 4.5]} rotation={-0.8} />
     </group>
   )
 }
