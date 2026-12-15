@@ -4,14 +4,14 @@ A gamified, scroll-driven 3D interactive portfolio. Instead of a conventional pa
 sections, you walk a low-poly natural world: scroll (or press arrow keys) and the
 character travels along a boardwalk through seven areas, each one a chapter of the
 career story — a harbor cove, rolling skill hills, a grand snow-capped mountain, an
-emerald lake with a waterfall, a wildflower meadow, a summit peak with trophy cairns,
+Avihang - Salamat Insurancewith a waterfall, a Independent work, a summit peak with trophy cairns,
 and the final lakeside pier. Click landmarks to open glassmorphism panels with
 CV-accurate details.
 
 ## ✨ Features
 
 - **CV-first landing** — the full resume renders as a clean document; a
-  "Get Started" button fades into the pre-warmed 3D world (a "View CV" button
+  "Let's Explore My World" button fades into the pre-warmed 3D world (a "View CV" button
   in the HUD flips back anytime).
 - **Scroll-driven 3D journey** — scroll progress maps 1:1 to the character's position
   on a Catmull-Rom spline; the camera glides along its own spline in parallel.
@@ -73,7 +73,7 @@ portfolio/
 │   │   └── journey.ts              # Mutable scroll channel + Zustand UI store
 │   └── world/
 │       ├── Experience.tsx          # Orchestrator: CV gate, scroll track, canvas, HUD
-│       ├── CvGate.tsx              # CV-first landing screen + "Get Started"
+│       ├── CvGate.tsx              # CV-first landing screen + "Let's Explore My World"
 │       ├── layout.ts               # STOPS, path/camera splines — world geometry SSOT
 │       ├── WorldCanvas.tsx         # R3F canvas, lights, fog, adaptive quality
 │       ├── Fallback2D.tsx          # No-WebGL 2D experience
@@ -129,7 +129,7 @@ MIT
 
 ## 📧 Contact
 
-**Nastaran Poursharif** —   Frontend Developer
+**Nastaran Poursharif** —  MERN Stack Developer
 
 - Email: nastaran.poursharif.98@gmail.com
 - LinkedIn: [nastaran-poursharif](https://linkedin.com/in/nastaran-poursharif)

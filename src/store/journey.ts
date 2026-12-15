@@ -37,7 +37,7 @@ interface JourneyUIState {
   quality: 'high' | 'low'
   prefersReducedMotion: boolean
   /** Landing flow: CV gate is shown first; `started` becomes true forever after
-   *  the first "Get Started" (the world stays mounted behind the gate). */
+   *  the first "Let's Explore My World" (the world stays mounted behind the gate). */
   started: boolean
   cvOpen: boolean
   /** Sound controls (low-frequency — only changes on user interaction). */

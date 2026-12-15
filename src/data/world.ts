@@ -89,7 +89,7 @@ export interface AreaMeta {
 
 export const profile: Profile = {
   name: 'Nastaran Poursharif',
-  title: '  Frontend Developer — React & TypeScript',
+  title: 'Software Developer (mern Stack) | Frontend Focused | Agent Assisted Coding',
   tagline: '+5 years building scalable web applications',
   intro:
     'I build scalable, complex, and meaningful web experiences. I enjoy turning challenging engineering problems into elegant, maintainable products.',
@@ -97,11 +97,11 @@ export const profile: Profile = {
   location: 'Tehran, Iran',
   email: 'nastaran.poursharif.98@gmail.com',
   phone: '+98 936 233 0722',
-  github: { label: 'github.com/nstrn-prsh', url: 'https://github.com/nstrn-prsh' },
-  gitlab: { label: 'gitlab.com/gitPoursharif', url: 'https://gitlab.com/gitPoursharif' },
+  github: { label: 'github', url: 'https://github.com/nstrn-prsh' },
+  gitlab: { label: 'gitlab', url: 'https://gitlab.com/gitPoursharif' },
   linkedin: {
-    label: 'linkedin.com/in/nastaran-poursharif',
-    url: 'https://linkedin.com/in/nastaran-poursharif',
+    label: 'linkedin',
+    url: 'https://www.linkedin.com/in/nastaran-poursharif-b91a94452',
   },
 }
 
@@ -115,14 +115,18 @@ export const languageSkills: LanguageSkill[] = [
 export const skillGroups: SkillGroup[] = [
   {
     id: 'core',
-    label: 'Core',
-    items: ['React', 'TypeScript', 'JavaScript (ESNext)', 'Redux Toolkit', 'RTK Query'],
+    label: 'Core Technologies',
+    items: ['TypeScript', 'JavaScript (ECMAScript)', 'React',      'Next.js',
+      'Node.js',
+      'Angular',
+      'React Native',
+      'SQL',
+      'WordPress',],
   },
   {
-    id: 'frontend',
-    label: 'Frontend',
+    id: 'styling',
+    label: 'Styling & UI Libraries',
     items: [
-      'Next.js',
       'HTML5 / CSS',
       'Tailwind CSS',
       'SASS',
@@ -130,6 +134,30 @@ export const skillGroups: SkillGroup[] = [
       'Ant Design',
       'Headless UI',
       'Material UI',
+      'React Native Paper',
+      'React Multi Date Picker',
+    ],
+  },
+  {
+    id: 'Forms & state-management',
+    label: 'State Management & Data Fetching',
+    items: [
+      'React Hook Form', 'Yup', 'Formik',
+      'Redux Toolkit',
+      'RTK Query',
+      'React Query (TanStack Query)',
+    ],
+  },
+  {
+    id: 'libraries',
+    label: 'Libraries & Frameworks',
+    items: [
+      'React Router',
+      'Chart.js',
+      'React Spring',
+      'Leaflet',
+      'React Navigation',
+      'i18next','threejs'
     ],
   },
   {
@@ -137,47 +165,55 @@ export const skillGroups: SkillGroup[] = [
     label: 'Architecture & Engineering',
     items: [
       'Design Patterns',
-      'Clean Code',
       'Atomic Design',
-      'Monorepo (Nx, Lerna)',
-      'Component Architecture',
+      'Clean Code',
       'Code Review',
+      'PWA',
+      'BPMS',
+      'CI/CD',
     ],
   },
   {
-    id: 'testing',
-    label: 'Testing & Tools',
+    id: 'build-tools',
+    label: 'Build & Development Tools',
+    items: [
+      'Vite',
+      'Webpack',
+      'npm / yarn',
+      'ESLint',
+      'Git',
+      'Monorepo (Lerna / Nx)',
+    ],
+  },
+  {
+    id: 'documentation & testing',
+    label: 'Documentation & Testing',
     items: [
       'Vitest',
       'Jest',
-      'React Testing Library',
-      'Storybook',
-      'Vite',
-      'Webpack',
-      'Git',
-      'ESLint',
+      'React Testing Library',   'Storybook',
+      'Postman',
+      'Swagger',
+      'JSDoc',
+      'TypeDoc',
     ],
   },
   {
-    id: 'other',
-    label: 'Other',
+    id: 'ai',
+    label: 'AI & Developer Tools',
     items: [
-      'Node.js',
-      'Angular',
-      'React Native',
-      'SQL',
-      'Firebase',
-      'PWA',
-      'Swagger / Postman',
-      'MCP & AI Coding Assistants',
+      'LLM APIs',
+      'Prompt Engineering',
+      'AI Coding Assistants (Agents)',
+      'MCP',
     ],
   },
-]
+];
 
 export const tataExperience: ExperienceEntry = {
   id: 'tata',
   company: 'TATA — Tejarat Bank',
-  role: 'React Developer',
+  role: 'React Developer | AI Assisted Developer',
   period: 'Aug 2024 — Present',
   context: 'Developing banking applications at TAFTA Holding.',
   projects: [
@@ -233,7 +269,7 @@ export const tataExperience: ExperienceEntry = {
       name: 'Negarestan',
       shortDescription:
         'Contributed to the front-end redesign of legacy systems.',
-      stack: ['Angular'],
+      stack: ['Angular', 'Agent Assistant Coding'],
     },
   ],
   extra:
@@ -307,7 +343,7 @@ export const freelanceProjects: ProjectEntry[] = [
     name: 'DongChi',
     shortDescription:
       'Startup project for tracking and calculating expenses over a defined period (e.g. monthly), helping users save money and split individual shares.',
-    stack: ['Next.js', 'TypeScript', 'MUI / Joy UI'],
+    stack: ['Next.js', 'TypeScript', 'MUI / Joy UI', 'AI Agents'],
   },
   {
     id: 'convose',
@@ -319,7 +355,7 @@ export const freelanceProjects: ProjectEntry[] = [
     id: 'penom',
     name: 'Penom',
     shortDescription: 'Developed WordPress widgets for Penom.',
-    stack: ['JavaScript'],
+    stack: ['JavaScript', 'WordPress'],
   },
   {
     id: 'ponisha',
@@ -384,48 +420,48 @@ export const areas: AreaMeta[] = [
     id: 'welcome',
     navLabel: 'Welcome',
     title: 'Welcome to my world',
-    subtitle: 'Nastaran Poursharif —   Frontend Developer',
+    subtitle: 'Nastaran Poursharif —  MERN Stack Developer ',
     signLabel: 'WELCOME',
   },
   {
     id: 'skills',
     navLabel: 'Skills',
-    title: 'The Rolling Hills',
+    title: 'Skills',
     subtitle: 'Technologies I reach for, grouped by purpose',
     signLabel: 'SKILLS',
   },
   {
     id: 'avihang',
     navLabel: 'Avihang',
-    title: 'Emerald Lake',
+    title: 'AVICO Lake',
     subtitle: 'Avihang — Salamat Insurance · Aug 2021 → Aug 2024',
     signLabel: 'AVIHANG',
   },
   {
     id: 'tata',
     navLabel: 'TATA Bank',
-    title: 'The Grand Mountain',
+    title: 'Tejarat Bank',
     subtitle: 'TATA — Tejarat Bank · Aug 2024 → Present',
     signLabel: 'TATA BANK',
   },
   {
     id: 'freelance',
     navLabel: 'Freelance',
-    title: 'Wildflower Meadow',
+    title: 'Independent work',
     subtitle: 'Freelance & independent products',
     signLabel: 'FREELANCE',
   },
   {
     id: 'achievements',
     navLabel: 'Awards',
-    title: 'The Rainy City',
-    subtitle: 'Awards & education',
+    title: 'Achievements',
+    subtitle: 'Awards',
     signLabel: 'AWARDS',
   },
   {
     id: 'contact',
     navLabel: 'Contact',
-    title: 'The Last Pier',
+    title: 'Contact',
     subtitle: "Let's build something together",
     signLabel: 'CONTACT',
   },

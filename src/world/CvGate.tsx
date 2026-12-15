@@ -2,7 +2,7 @@
  * CvGate — CV-first landing screen.
  *
  * Renders the full resume (from src/data/world.ts) as a clean, readable
- * document with a persistent "Get Started" call-to-action. The 3D world
+ * document with a persistent "Let's Explore My World" call-to-action. The 3D world
  * pre-warms behind this overlay; starting simply fades the gate away.
  *
  * Reopened anytime via the HUD "View CV" button.
@@ -38,7 +38,7 @@ function GetStartedButton({ big = false }: { big?: boolean }) {
       }
     >
       <Compass className={big ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden />
-      Get Started
+      Explore My World
       <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
     </button>
   )
@@ -143,12 +143,20 @@ export function CvGate() {
 
       {/* hero */}
       <header className="mx-auto max-w-3xl px-6 pt-14 pb-6">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-teal-600">Curriculum Vitae</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-900">{profile.name}</h1>
-        <p className="mt-2 text-lg text-slate-600">{profile.title}</p>
-        <p className="mt-1 text-sm text-slate-500">
-          {profile.tagline} · {profile.location}
-        </p>
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+          <img
+            src="/profile-photo.jpg"
+            alt={profile.name}
+            className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover object-[60%_30%] border-4 border-teal-200 shadow-lg"
+          />
+          <div className="flex-1 text-center sm:text-left">
+            <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-900">{profile.name}</h1>
+            <p className="mt-2 text-lg text-slate-600">{profile.title}</p>
+            <p className="mt-1 text-sm text-slate-500">
+              {profile.tagline} · {profile.location}
+            </p>
+          </div>
+        </div>
         <p className="mt-4 max-w-xl leading-relaxed text-slate-700">{profile.intro}</p>
 
         <div className="mt-6 flex flex-wrap gap-2">
@@ -179,7 +187,7 @@ export function CvGate() {
       </header>
 
       {/* experience */}
-      <Section kicker="01 · Experience" title="Where I've built">
+      <Section kicker="01 · Experience" title="" >
         <ExperienceHeader
           company={tataExperience.company}
           role={tataExperience.role}
@@ -206,13 +214,13 @@ export function CvGate() {
         ))}
       </Section>
 
-      <Section kicker="02 · Freelance" title="Independent work">
+      <Section kicker="02 · Freelance"  title="" >
         {freelanceProjects.map((p) => (
           <ProjectCard key={p.id} p={p} />
         ))}
       </Section>
 
-      <Section kicker="03 · Skills" title="Toolbox">
+      <Section kicker="03 · Skills" title="" >
         {skillGroups.map((g) => (
           <div key={g.id}>
             <div className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">{g.label}</div>
@@ -230,7 +238,7 @@ export function CvGate() {
         ))}
       </Section>
 
-      <Section kicker="04 · Awards & Education" title="Recognition">
+      <Section kicker="04 · Awards & Education" title="" >
         <ul className="grid gap-2">
           {awards.map((a) => (
             <li key={a.year + a.title} className="rounded-lg border border-slate-200 bg-white p-3">
@@ -269,9 +277,7 @@ export function CvGate() {
             Prefer a walk over a read?
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-            Step into a low-poly world where every area of this CV becomes a place —
-            hills for skills, a mountain for TATA, a lake for Avihang and a summit for
-            the awards.
+            Step into a low-poly world where every area of this CV becomes a real place.
           </p>
           <div className="mt-6">
             <GetStartedButton big />

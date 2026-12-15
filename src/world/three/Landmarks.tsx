@@ -1,7 +1,7 @@
 /**
  * Area landmarks — one distinctive NATURAL silhouette per career area:
- * a harbor cove, rolling hills, a grand mountain, an emerald lake with a
- * waterfall, a wildflower meadow, a snowy summit peak and a final lakeside
+ * a harbor cove, rolling hills, a grand mountain, an Avihang - Salamat Insurancewith a
+ * waterfall, a Independent work, a snowy summit peak and a final lakeside
  * pier. Purely procedural geometry; click targets live here (hotspots open
  * panels — IDs are stable and map to CV content in ContentPanels.tsx).
  */
@@ -958,7 +958,7 @@ function DancingBoy({ position, rotation = 0 }: { position: [number, number, num
 }
 
 /**
- * Parachutist — a boy parachuting onto the Emerald Lake shore in the
+ * Parachutist — a boy parachuting onto the Avihang - Salamat Insuranceshore in the
  * Avihang field. He descends under a billowing canopy with a lazy sway,
  * lands (the canopy deflates beside him), then is winched back up to
  * jump again — forever. Purely procedural.
@@ -1222,7 +1222,7 @@ function ComputerDesk({ position, rotation = 0 }: { position: [number, number, n
   )
 }
 
-/** The Grand Mountain — five rocky peaks, one per project. */
+/** Tejarat Bank — five rocky peaks, one per project. */
 function TataArea() {
   const openPanel = useJourneyUI((s) => s.openPanel)
   const stop = (STOPS.find((s) => s.id === 'tata') ?? STOPS[3]).stop
@@ -1287,7 +1287,7 @@ function TataArea() {
 
 // --------------------------------------------------------- Area: Avihang
 
-/** Emerald Lake with a waterfall cliff, lotus pads and a stone jetty. */
+/** Avihang - Salamat Insurancewith a waterfall cliff, lotus pads and a stone jetty. */
 function AvihangArea() {
   const openPanel = useJourneyUI((s) => s.openPanel)
   const stop = (STOPS.find((s) => s.id === 'avihang') ?? STOPS[2]).stop
@@ -1376,7 +1376,7 @@ function AvihangArea() {
 
 // -------------------------------------------------------- Area: Freelance
 
-/** Wildflower Meadow — three glowing flower blooms, one per client. */
+/** Independent work — three glowing flower blooms, one per client. */
 /** A small bird flying in a lazy loop above the meadow. */
 function Bird({ ox = 0, oy = 10, oz = 0, speed = 1, phase = 0 }: { ox?: number; oy?: number; oz?: number; speed?: number; phase?: number }) {
   const ref = useRef<Group>(null)
@@ -1678,10 +1678,9 @@ function AchievementsArea() {
       {/* the downpour */}
       <Rain />
 
-      {/* two clickable glass kiosks: awards & education */}
+      {/* clickable glass kiosk: awards */}
       {[
         { dx: -2.9, dz: 0.9, id: 'ach-awards', color: '#ffd54f' },
-        { dx: 2.9, dz: 0.9, id: 'ach-education', color: '#4dd0e1' },
       ].map((c) => (
         <group
           key={c.id}
@@ -1722,7 +1721,7 @@ function AchievementsArea() {
 
 // ---------------------------------------------------------- Area: Contact
 
-/** The Last Pier — a calm mountain lake, prayer flags and a wishing tree. */
+/** Contact — a calm mountain lake, prayer flags and a wishing tree. */
 function ContactArea() {
   const openPanel = useJourneyUI((s) => s.openPanel)
   const stop = STOPS[6].stop

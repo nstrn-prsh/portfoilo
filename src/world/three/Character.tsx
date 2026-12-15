@@ -105,7 +105,7 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
   // Lazily created audio context for the walking soundtrack.
   let audioCtx: AudioContext | null = null
 
-  const state = useRef({ lastT: 0, speed: 0, phase: 0, dir: 1, stepTimer: 0 })
+  const state = useRef({ lastT: 0, speed: 0, phase: 0, dir: 1, stepTimer: 0, waving: false, waveTimer: 0 })
 
   // Arrow-key controls so the visitor can walk Nastaran with the keyboard.
   useEffect(() => {
@@ -170,7 +170,7 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
     pathCurve.getPointAt(t, tmpPos)
     pathCurve.getTangentAt(t, tmpTangent)
 
-    // Hold an umbrella while passing through the rainy city (achievements).
+    // Hold an umbrella while passing through Education & Awards (achievements).
     const inRain = t > 0.78 && t < 0.92
     if (umbrella.current) umbrella.current.visible = inRain
 
@@ -211,36 +211,82 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
       g.rotation.y = MathUtils.damp(g.rotation.y, heading, 8, delta)
     }
 
+    // Waving animation at contact area (t ≈ 1.0)
+    const atContact = t > 0.95
+    if (atContact && !s.waving && s.speed < 0.1) {
+      s.waving = true
+      s.waveTimer = 0
+    } else if (!atContact && s.waving) {
+      s.waving = false
+    }
+
     // Procedural animation.
     const walkBlend = MathUtils.clamp(s.speed / 3, 0, 1)
     s.phase += delta * (4 + s.speed * 2.2)
 
-    // Walking soundtrack — footstep taps whenever Nastaran is moving.
-    if (walkBlend > 0.15) {
-      const stepRate = 2.2 + s.speed * 1.6
-      s.stepTimer += delta
-      if (s.stepTimer > 1 / stepRate) {
-        playFootstep()
+    // Waving animation — override walk cycle when at contact area
+    if (s.waving) {
+      s.waveTimer += delta
+      
+      // Turn to face camera (roughly forward/back depending on path direction)
+      const cameraDir = Math.atan2(
+        -tmpTangent.x,  // face away from travel direction
+        -tmpTangent.z
+      )
+      g.rotation.y = MathUtils.damp(g.rotation.y, cameraDir, 6, delta)
+      
+      // Look up slightly by tilting body back
+      if (body.current) {
+        body.current.rotation.x = MathUtils.damp(body.current.rotation.x, -0.15, 5, delta)
+        body.current.position.y = 0.62 + Math.sin(s.waveTimer * 2) * 0.01
+      }
+      
+      // Right arm waves side to side, raised 180 degrees (straight up)
+      if (rightArm.current) {
+        rightArm.current.rotation.x = -Math.PI + Math.sin(s.waveTimer * 4) * 0.15
+        rightArm.current.rotation.z = 1.7 + Math.sin(s.waveTimer * 6) * 0.25
+      }
+      // Left arm stays down
+      if (leftArm.current) {
+        leftArm.current.rotation.x = MathUtils.damp(leftArm.current.rotation.x, 0, 5, delta)
+        leftArm.current.rotation.z = 0
+      }
+      
+      // Legs stay still
+      if (leftLeg.current) leftLeg.current.rotation.x = 0
+      if (rightLeg.current) rightLeg.current.rotation.x = 0
+    } else {
+      // Normal walk cycle
+      // Walking soundtrack — footstep taps whenever Nastaran is moving.
+      if (walkBlend > 0.15) {
+        const stepRate = 2.2 + s.speed * 1.6
+        s.stepTimer += delta
+        if (s.stepTimer > 1 / stepRate) {
+          playFootstep()
+          s.stepTimer = 0
+        }
+      } else {
         s.stepTimer = 0
       }
-    } else {
-      s.stepTimer = 0
-    }
 
-    const swing = Math.sin(s.phase) * 0.9 * walkBlend
-    const breathe = reducedMotion ? 0 : Math.sin(s.phase * 0.4) * 0.02
+      const swing = Math.sin(s.phase) * 0.9 * walkBlend
+      const breathe = reducedMotion ? 0 : Math.sin(s.phase * 0.4) * 0.02
 
-    if (leftArm.current && rightArm.current) {
-      leftArm.current.rotation.x = swing
-      rightArm.current.rotation.x = -swing
-    }
-    if (leftLeg.current && rightLeg.current) {
-      leftLeg.current.rotation.x = -swing * 0.6
-      rightLeg.current.rotation.x = swing * 0.6
-    }
-    if (body.current) {
-      body.current.position.y = 0.62 + Math.abs(Math.sin(s.phase)) * 0.05 * walkBlend + breathe
-      body.current.rotation.z = Math.sin(s.phase) * 0.04 * walkBlend
+      if (leftArm.current && rightArm.current) {
+        leftArm.current.rotation.x = swing
+        rightArm.current.rotation.x = -swing
+        leftArm.current.rotation.z = 0
+        rightArm.current.rotation.z = 0
+      }
+      if (leftLeg.current && rightLeg.current) {
+        leftLeg.current.rotation.x = -swing * 0.6
+        rightLeg.current.rotation.x = swing * 0.6
+      }
+      if (body.current) {
+        body.current.position.y = 0.62 + Math.abs(Math.sin(s.phase)) * 0.05 * walkBlend + breathe
+        body.current.rotation.z = Math.sin(s.phase) * 0.04 * walkBlend
+        body.current.rotation.x = MathUtils.damp(body.current.rotation.x, 0, 5, delta)
+      }
     }
 
     // Long-hair motion: gentle per-lock sway, amplified a little while walking.
@@ -411,7 +457,7 @@ export function Character({ reducedMotion = false }: { reducedMotion?: boolean }
         </mesh>
       </group>
 
-      {/* umbrella — Nastaran holds it while walking through the rainy city */}
+      {/* umbrella — Nastaran holds it while walking through Education & Awards */}
       <group ref={umbrella} position={[0, 1.33, 0.1]}>
         <mesh castShadow position={[0, 0.42, 0]}>
           <cylinderGeometry args={[0.018, 0.018, 0.5, 10]} />

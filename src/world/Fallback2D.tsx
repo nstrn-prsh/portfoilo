@@ -100,7 +100,7 @@ export function Fallback2D() {
         </div>
       </header>
 
-      <Section id="skills" kicker="Area 02" title="The Rolling Hills">
+      <Section id="skills" kicker="Area 02" title="Skills">
         {skillGroups.map((g) => (
           <div key={g.id}>
             <div className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">{g.label}</div>
@@ -129,13 +129,13 @@ export function Fallback2D() {
         ))}
       </Section>
 
-      <Section id="freelance" kicker="Area 05" title="Wildflower Meadow — Freelance">
+      <Section id="freelance" kicker="Area 05" title="Independent work — Freelance">
         {freelanceProjects.map((p) => (
           <Card key={p.id} p={p} />
         ))}
       </Section>
 
-      <Section id="achievements" kicker="Area 06" title="The Rainy City">
+      <Section id="achievements" kicker="Area 06" title="Education & Awards">
         <ul className="grid gap-2">
           {awards.map((a) => (
             <li key={a.year + a.title} className="rounded-lg border border-slate-200 bg-white p-3">
@@ -161,7 +161,7 @@ export function Fallback2D() {
         </div>
       </Section>
 
-      <Section id="contact" kicker="Area 07" title="The Last Pier">
+      <Section id="contact" kicker="Area 07" title="Contact">
         <p className="text-slate-700">Thanks for touring my world — let&apos;s build something together.</p>
         <div className="grid gap-2">
           {[

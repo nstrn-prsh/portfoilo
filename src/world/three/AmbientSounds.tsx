@@ -5,7 +5,7 @@
  * • Wind: steady gusting breeze in avihang (t ≈ 0.25–0.42).
  * • Kids playing: giggles & laughter in the TATA district (t ≈ 0.42–0.58).
  * • Birds: randomised chirp bursts in the freelance meadow (t ≈ 0.58–0.76).
- * • Rain: white-noise hiss + rumble in the rainy city (t ≈ 0.74–0.94).
+ * • Rain: white-noise hiss + rumble in Education & Awards (t ≈ 0.74–0.94).
  *
  * All synthesis is inline — no external audio assets.
  */

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Nastaran Poursharif —   Frontend Developer | React & TypeScript',
+  title: 'Software Developer (mern Stack) | Frontend Focused | Agent Assisted Coding',
   description:
     'Explore the career world of Nastaran Poursharif —   Frontend Developer with 5+ years building scalable apps for fintech (Tejarat Bank) and healthtech (15M+ users). Interactive 3D portfolio.',
   keywords:
@@ -12,14 +12,14 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://portfolio-nastaran.vercel.app',
-    title: 'Nastaran Poursharif —   Frontend Developer',
+    title: 'Nastaran Poursharif — MERN Stack Developer ',
     description:
       'An interactive 3D world documenting 5+ years of frontend engineering across fintech and healthtech at national scale.',
     siteName: 'Nastaran Poursharif Portfolio',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nastaran Poursharif —   Frontend Developer',
+    title: 'Nastaran Poursharif — MERN Stack Developer ',
     description: 'Interactive 3D portfolio — scroll through a career world.',
   },
   robots: { index: true, follow: true },

@@ -68,7 +68,7 @@ export function Duck({ reducedMotion = false }: { reducedMotion?: boolean }) {
     tmpFollow.copy(tmpPos).addScaledVector(tmpTan, -GAP * s.dir).addScaledVector(tmpRight, SIDE)
     tmpFollow.y = 0
 
-    // Once the journey nears the last pier the duck glides onto the lake and
+    // Once the journey nears Contact the duck glides onto the lake and
     // paddles lazy ellipses there for the rest of the visit.
     const swimBlend = reducedMotion
       ? t > 0.93

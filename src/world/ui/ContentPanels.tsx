@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X, Mail, MapPin, Sparkles } from 'lucide-react'
+import { X, Mail, MapPin, Sparkles, Phone } from 'lucide-react'
 import { GithubIcon, GitlabIcon, LinkedinIcon } from './BrandIcons'
 import { useJourneyUI } from '@/store/journey'
 import {
@@ -115,6 +115,23 @@ function WelcomeBody() {
           ))}
         </div>
       </div>
+      <div>
+        <div className="text-xs uppercase tracking-wide text-sky-300/80 mb-2">Education</div>
+        <div className="rounded-lg bg-white/5 border border-white/10 p-3">
+          <div className="text-white font-medium text-sm">{education.degree}</div>
+          <div className="text-slate-300 text-[13px]">
+            {education.school} · {education.period}
+          </div>
+          <ul className="mt-2 grid gap-1 text-[13px] text-slate-300">
+            {education.facts.map((f) => (
+              <li key={f} className="flex gap-2">
+                <span className="text-teal-300">▸</span>
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   )
 }
@@ -134,10 +151,20 @@ function SkillsBody() {
 
 function FreelanceBody() {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {freelanceProjects.map((p) => (
         <ProjectCard key={p.id} project={p} />
       ))}
+      <div>
+        <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">Internship</div>
+        <div className="rounded-lg bg-white/5 border border-white/10 p-3 text-[13px] text-slate-300">
+          <span className="text-white font-medium">{internship.company}</span> — {internship.role},{' '}
+          {internship.period}. {internship.project}
+          <div className="mt-2">
+            <StackTags stack={internship.stack} />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -159,33 +186,6 @@ function AchievementsBody() {
           ))}
         </ul>
       </div>
-      <div>
-        <div className="text-xs uppercase tracking-wide text-sky-300/80 mb-2">Education</div>
-        <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-          <div className="text-white font-medium text-sm">{education.degree}</div>
-          <div className="text-slate-300 text-[13px]">
-            {education.school} · {education.period}
-          </div>
-          <ul className="mt-2 grid gap-1 text-[13px] text-slate-300">
-            {education.facts.map((f) => (
-              <li key={f} className="flex gap-2">
-                <span className="text-teal-300">▸</span>
-                {f}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div>
-        <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">Internship</div>
-        <div className="rounded-lg bg-white/5 border border-white/10 p-3 text-[13px] text-slate-300">
-          <span className="text-white font-medium">{internship.company}</span> — {internship.role},{' '}
-          {internship.period}. {internship.project}
-          <div className="mt-2">
-            <StackTags stack={internship.stack} />
-          </div>
-        </div>
-      </div>
     </div>
   )
 }
@@ -193,6 +193,7 @@ function AchievementsBody() {
 function ContactBody() {
   const links = [
     { icon: Mail, label: profile.email, href: `mailto:${profile.email}` },
+    { icon: Phone, label: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },
     { icon: GithubIcon, label: profile.github.label, href: profile.github.url },
     { icon: LinkedinIcon, label: profile.linkedin.label, href: profile.linkedin.url },
     { icon: GitlabIcon, label: profile.gitlab.label, href: profile.gitlab.url },
@@ -200,8 +201,7 @@ function ContactBody() {
   return (
     <div className="space-y-4">
       <p className="text-slate-200 leading-relaxed">
-        Thanks for touring my world. If anything here resonates — banking platforms at 15M+ scale,
-        design systems, or creative 3D web experiences — I&apos;d love to talk.
+        Thanks for touring my world. If anything here resonates I&apos;d love to talk.
       </p>
       <div className="grid gap-2">
         {links.map(({ icon: Icon, label, href }) => (
@@ -230,7 +230,7 @@ function ContactBody() {
 const PANEL_BODIES: Record<string, { title: string; subtitle?: string; body: React.ReactNode }> = {
   // area-level panels (opened by clicking the area's ground/beacon)
   welcome: { title: 'Welcome', subtitle: profile.title, body: <WelcomeBody /> },
-  skills: { title: 'The Rolling Hills', subtitle: 'How I build', body: <SkillsBody /> },
+  skills: { title: 'Skills', subtitle: 'How I build', body: <SkillsBody /> },
   tata: {
     title: `${tataExperience.company}`,
     subtitle: `${tataExperience.role} · ${tataExperience.period}`,
@@ -241,9 +241,9 @@ const PANEL_BODIES: Record<string, { title: string; subtitle?: string; body: Rea
     subtitle: `${avihangExperience.role} · ${avihangExperience.period}`,
     body: <ExperiencePanel exp={avihangExperience} />,
   },
-  freelance: { title: 'Wildflower Meadow', subtitle: 'Freelance & independent work', body: <FreelanceBody /> },
-  achievements: { title: 'The Rainy City', body: <AchievementsBody /> },
-  contact: { title: "Let's build something", body: <ContactBody /> },
+  freelance: { title: 'Independent work', subtitle: 'Freelance & independent work', body: <FreelanceBody /> },
+  achievements: { title: 'Awards', body: <AchievementsBody /> },
+  contact: { title: "Let's build something together", body: <ContactBody /> },
 
   // per-object panels (hotspots)
   'skills-core': { title: 'Core', body: <SkillsBody /> },
@@ -311,7 +311,6 @@ const PANEL_BODIES: Record<string, { title: string; subtitle?: string; body: Rea
     ),
   },
   'ach-awards': { title: 'Awards', body: <AchievementsBody /> },
-  'ach-education': { title: 'Education', body: <AchievementsBody /> },
 }
 
 // --------------------------------------------------------------------- shell
@@ -320,6 +319,15 @@ export function ContentPanels() {
   const openPanelId = useJourneyUI((s) => s.openPanelId)
   const openPanel = useJourneyUI((s) => s.openPanel)
   const activeArea = useJourneyUI((s) => s.activeArea)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    setIsMobile(mq.matches)
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
 
   // Auto-open the area's drawer whenever the character ARRIVES somewhere
   // (activeArea change, including the welcome stop on entering the world).
@@ -371,28 +379,55 @@ export function ContentPanels() {
             <motion.aside
               role="dialog"
               aria-label={panel.title}
-              className="pointer-events-auto absolute right-3 left-3 top-3 bottom-3 w-full max-w-md overflow-y-auto rounded-2xl border border-white/15 bg-slate-900/85 backdrop-blur-xl shadow-2xl p-5 sm:left-auto sm:p-6"
-              initial={{ x: '110%', opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '110%', opacity: 0 }}
-              transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+              className={`pointer-events-auto absolute rounded-2xl border border-white/15 bg-slate-900/75 backdrop-blur-xl shadow-2xl flex flex-col
+                ${isMobile
+                  ? 'left-4 right-4 top-[10%] bottom-[10%] max-h-[80dvh] p-5'
+                  : 'sm:inset-y-3 sm:right-3 sm:left-auto sm:w-full sm:max-w-md sm:top-3 sm:bottom-3 sm:p-6 sm:overflow-y-auto'
+                }`}
+              initial={isMobile
+                ? { opacity: 0, y: 40, scale: 0.95 }
+                : { x: '100%', opacity: 0 }
+              }
+              animate={isMobile
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { x: 0, opacity: 1 }
+              }
+              exit={isMobile
+                ? { opacity: 0, y: 40, scale: 0.95 }
+                : { x: '100%', opacity: 0 }
+              }
+              transition={{ 
+                type: 'spring', 
+                damping: 28, 
+                stiffness: 300,
+                mass: 0.8
+              }}
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-4 flex-shrink-0">
                 <div>
                   <h3 className="text-xl font-semibold text-white">{panel.title}</h3>
                   {panel.subtitle && (
                     <p className="mt-0.5 text-sm text-slate-400">{panel.subtitle}</p>
                   )}
                 </div>
+                {/* Desktop: X icon */}
                 <button
                   onClick={closePanel}
                   aria-label="Close panel"
-                  className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                  className="hidden sm:block rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="mt-5">{panel.body}</div>
+              <div className="mt-5 flex-1 overflow-y-auto min-h-0">{panel.body}</div>
+              {/* Mobile: close button fixed at bottom */}
+              <button
+                onClick={closePanel}
+                aria-label="Close panel"
+                className="sm:hidden mt-4 w-full rounded-lg bg-teal-500/80 px-4 py-3 text-[14px] font-semibold text-white active:bg-teal-500 transition-colors shadow-lg flex-shrink-0"
+              >
+                Close & Continue Exploring
+              </button>
             </motion.aside>
           )}
         </AnimatePresence>
@@ -402,9 +437,10 @@ export function ContentPanels() {
       <AnimatePresence>
         {showHotspotHint && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.95 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 flex items-center gap-2 rounded-full bg-slate-900/80 backdrop-blur-md border border-teal-300/25 px-4 py-2 shadow-lg"
           >
             <Sparkles className="w-4 h-4 text-teal-300 shrink-0" aria-hidden />
