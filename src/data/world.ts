@@ -269,7 +269,7 @@ export const tataExperience: ExperienceEntry = {
       name: 'Negarestan',
       shortDescription:
         'Contributed to the front-end redesign of legacy systems.',
-      stack: ['Angular', 'Agent Assistant Coding'],
+      stack: ['Angular', 'Agent Assistant Coding', 'NX'],
     },
   ],
   extra:

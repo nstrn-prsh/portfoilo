@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FileText, MousePointer2, ChevronDown, Volume2, VolumeX } from 'lucide-react'
+import { FileText, MousePointer2, ChevronDown, Volume2, VolumeX, Printer } from 'lucide-react'
 import { useJourneyUI, setJourneyTarget, journey } from '@/store/journey'
 import { goToArea } from '@/hooks/useScrollJourney'
 import { areas } from '@/data/world'
@@ -72,14 +72,24 @@ export function HUD() {
         </div>
       </div>
 
-      {/* Top-right: back to the CV */}
-      <button
-        onClick={() => setCvOpen(true)}
-        className="fixed top-3 right-3 z-30 flex items-center gap-2 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/10 px-3 py-2 text-[12px] text-slate-200 transition-colors hover:bg-slate-900/80 hover:text-white sm:top-4 sm:right-4 sm:px-3.5 sm:py-2"
-      >
-        <FileText className="h-3.5 w-3.5 text-teal-300" aria-hidden />
-        View CV
-      </button>
+      {/* Top-right: back to the CV + print */}
+      <div className="fixed top-3 right-3 z-30 flex items-center gap-2 sm:top-4 sm:right-4">
+        <a
+          href="/Nastaran_Poursharif_mern_CV.pdf"
+          download
+          className="flex items-center gap-1.5 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/10 px-2.5 py-2 text-[12px] text-slate-200 transition-colors hover:bg-slate-900/80 hover:text-white"
+          aria-label="Download CV"
+        >
+          <Printer className="h-3.5 w-3.5 text-teal-300" aria-hidden />
+        </a>
+        <button
+          onClick={() => setCvOpen(true)}
+          className="flex items-center gap-2 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/10 px-3 py-2 text-[12px] text-slate-200 transition-colors hover:bg-slate-900/80 hover:text-white sm:px-3.5 sm:py-2"
+        >
+          <FileText className="h-3.5 w-3.5 text-teal-300" aria-hidden />
+          View CV
+        </button>
+      </div>
 
       {/* Right-side nav dots */}
       <nav
