@@ -12,6 +12,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion'
 import { Compass, Mail, MapPin, Phone } from 'lucide-react'
+import Image from 'next/image'
 import {
   profile,
   languageSkills,
@@ -144,9 +145,11 @@ export function CvGate() {
       {/* hero */}
       <header className="mx-auto max-w-3xl px-6 pt-14 pb-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          <img
+          <Image
             src="/profile-photo.jpg"
             alt={profile.name}
+            width={160}
+            height={160}
             className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover object-[60%_30%] border-4 border-teal-200 shadow-lg"
           />
           <div className="flex-1 text-center sm:text-left">
