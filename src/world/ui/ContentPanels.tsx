@@ -320,6 +320,15 @@ export function ContentPanels() {
   const openPanelId = useJourneyUI((s) => s.openPanelId)
   const openPanel = useJourneyUI((s) => s.openPanel)
   const activeArea = useJourneyUI((s) => s.activeArea)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    setIsMobile(mq.matches)
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
 
   // Auto-open the area's drawer whenever the character ARRIVES somewhere
   // (activeArea change, including the welcome stop on entering the world).
@@ -371,28 +380,50 @@ export function ContentPanels() {
             <motion.aside
               role="dialog"
               aria-label={panel.title}
-              className="pointer-events-auto absolute right-3 left-3 top-3 bottom-3 w-full max-w-md overflow-y-auto rounded-2xl border border-white/15 bg-slate-900/85 backdrop-blur-xl shadow-2xl p-5 sm:left-auto sm:p-6"
-              initial={{ x: '110%', opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '110%', opacity: 0 }}
-              transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+              className={`pointer-events-auto absolute rounded-2xl border border-white/15 bg-slate-900/85 backdrop-blur-xl shadow-2xl flex flex-col
+                ${isMobile
+                  ? 'left-4 right-4 top-[10%] bottom-[10%] max-h-[80dvh] p-5'
+                  : 'sm:inset-y-3 sm:right-3 sm:left-auto sm:w-full sm:max-w-md sm:top-3 sm:bottom-3 sm:p-6 sm:overflow-y-auto'
+                }`}
+              initial={isMobile
+                ? { opacity: 0, y: 30 }
+                : { x: '110%', opacity: 0 }
+              }
+              animate={isMobile
+                ? { opacity: 1, y: 0 }
+                : { x: 0, opacity: 1 }
+              }
+              exit={isMobile
+                ? { opacity: 0, y: 30 }
+                : { x: '110%', opacity: 0 }
+              }
+              transition={{ type: 'tween', duration: isMobile ? 0.25 : 0.3, ease: [0.32, 0.72, 0, 1] }}
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-4 flex-shrink-0">
                 <div>
                   <h3 className="text-xl font-semibold text-white">{panel.title}</h3>
                   {panel.subtitle && (
                     <p className="mt-0.5 text-sm text-slate-400">{panel.subtitle}</p>
                   )}
                 </div>
+                {/* Desktop: X icon */}
                 <button
                   onClick={closePanel}
                   aria-label="Close panel"
-                  className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                  className="hidden sm:block rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="mt-5">{panel.body}</div>
+              <div className="mt-5 flex-1 overflow-y-auto min-h-0">{panel.body}</div>
+              {/* Mobile: close button fixed at bottom */}
+              <button
+                onClick={closePanel}
+                aria-label="Close panel"
+                className="sm:hidden mt-4 w-full rounded-lg bg-teal-500/80 px-4 py-3 text-[14px] font-semibold text-white active:bg-teal-500 transition-colors shadow-lg flex-shrink-0"
+              >
+                Close & Continue Exploring
+              </button>
             </motion.aside>
           )}
         </AnimatePresence>

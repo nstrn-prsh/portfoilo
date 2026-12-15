@@ -103,9 +103,9 @@ export function Experience() {
 
   return (
     <>
-      {/* Scroll track — invisible, defines document height. Only inside the
-          started 3D world; the CV gate and the 2D fallback are normal documents. */}
-      {webgl && started && <div style={{ height: `${trackHeightVh}vh` }} aria-hidden />}
+      {/* Scroll track — invisible, defines document height. Desktop only;
+          mobile uses arrow buttons to move along the path instead. */}
+      {webgl && started && <div className="hidden sm:block" style={{ height: `${trackHeightVh}vh` }} aria-hidden />}
 
       {/* Pre-warm the canvas behind the CV gate (frameloop='demand' until started). */}
       {mounted && webgl && (
